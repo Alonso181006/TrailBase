@@ -73,7 +73,7 @@ function App() {
 
   return (
     <div className="p-6 font-sans">
-      <h1>
+      <h1 className="text-xl">
         Database Connection Status:{" "}
         <span>{loading ? "Loading..." : dbStatus}</span>
       </h1>
