@@ -17,17 +17,17 @@ function Dashboard() {
   }
 
   async function checkConnection() {
-    const res = await fetch("/check-db-connection");
+    const res = await fetch("/api/check-db-connection");
     const text = await res.text();
     setDbStatus(text);
     setLoading(false);
   }
 
   async function resetTable() {
-    const res = await fetch("/initiate-demotable", { method: "POST" });
+    const res = await fetch("/api/initiate-trailbase", { method: "POST" });
     const data = await res.json();
     if (data.success) {
-      setResetMsg("Demotable reset successfully!");
+      setResetMsg("Trailbase reset successfully!");
       fetchTable();
     } else setResetMsg("Error resetting table.");
   }
