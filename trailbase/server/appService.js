@@ -82,6 +82,32 @@ async function fetchDemotableFromDb() {
   });
 }
 
+async function fetchUserFromDb(email) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      "SELECT * FROM Users WHERE email=:email",
+      [email],
+      { autoCommit: true }
+    );
+    return result.rows;
+  }).catch(() => {
+    return [];
+  });
+}
+
+async function createUser(email) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `INSERT INTO Users (email) VALUES (:email)`,
+      [email],
+      { autoCommit: true }
+    );
+    return result.rows;
+  }).catch(() => {
+    return [];
+  });
+}
+
 async function initiateDemotable() {
   return await withOracleDB(async (connection) => {
     try {
@@ -172,4 +198,6 @@ module.exports = {
   updateNameDemotable,
   countDemotable,
   initiateTrailbase,
+  fetchUserFromDb,
+  createUser,
 };

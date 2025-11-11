@@ -20,6 +20,26 @@ router.get("/demotable", async (req, res) => {
   res.json({ data: tableContent });
 });
 
+router.post("/api/get-user", async (req, res) => {
+  const { email } = req.body;
+  const userInfo = await appService.fetchUserFromDb(email);
+  if (userInfo) {
+    res.json({ info: userInfo, success: true });
+  } else {
+    res.status(500).json({ success: false });
+  }
+});
+
+router.post("/api/create-user", async (req, res) => {
+  const { email } = req.body;
+  const userInfo = await appService.createUser(email);
+  if (userInfo) {
+    res.json({ info: userInfo, success: true });
+  } else {
+    res.status(500).json({ success: false });
+  }
+});
+
 router.post("/api/initiate-trailbase", async (req, res) => {
   const initiateResult = await appService.initiateTrailbase();
   if (initiateResult) {
