@@ -27,10 +27,11 @@ CREATE TABLE Users (
     username VARCHAR2(50) UNIQUE NOT NULL,
     passwordHash VARCHAR2(100) NOT NULL,
     pfpURL VARCHAR2(256),
-    joinDate DATE NOT NULL,
-    FOREIGN KEY (joinDate) REFERENCES AccountAge(joinDate)
-        ON DELETE CASCADE        -- If an AccountAge record is deleted, delete the associated user as well,
-                                 -- since joinDate cannot be NULL and the user's existence depends on that record.
+    -- joinDate DATE NOT NULL,
+    joinDate DATE DEFAULT SYSDATE
+    -- FOREIGN KEY (joinDate) REFERENCES AccountAge(joinDate)
+    --     ON DELETE CASCADE        -- If an AccountAge record is deleted, delete the associated user as well,
+    --                              -- since joinDate cannot be NULL and the user's existence depends on that record.
 );
 
 CREATE TABLE Weather (

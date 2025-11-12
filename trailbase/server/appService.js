@@ -82,11 +82,11 @@ async function fetchDemotableFromDb() {
   });
 }
 
-async function fetchUserFromDb(email) {
+async function authUser(login, password) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      "SELECT * FROM Users WHERE email=:email",
-      [email],
+      `SELECT * FROM Users WHERE (email = :login OR username = :login) AND passwordHash = :password`,
+      { login, password },
       { autoCommit: true }
     );
     return result.rows;
@@ -95,11 +95,11 @@ async function fetchUserFromDb(email) {
   });
 }
 
-async function createUser(email) {
+async function createUser(email, username, password) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `INSERT INTO Users (email) VALUES (:email)`,
-      [email],
+      `INSERT INTO Users (email, username, passwordHash) VALUES (:email, :username, :password)`,
+      [email, username, password],
       { autoCommit: true }
     );
     return result.rows;
@@ -198,6 +198,6 @@ module.exports = {
   updateNameDemotable,
   countDemotable,
   initiateTrailbase,
-  fetchUserFromDb,
+  authUser,
   createUser,
 };

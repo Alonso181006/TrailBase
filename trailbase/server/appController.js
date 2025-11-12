@@ -20,9 +20,9 @@ router.get("/demotable", async (req, res) => {
   res.json({ data: tableContent });
 });
 
-router.post("/api/get-user", async (req, res) => {
-  const { email } = req.body;
-  const userInfo = await appService.fetchUserFromDb(email);
+router.post("/api/auth-user", async (req, res) => {
+  const { identifier, password } = req.body;
+  const userInfo = await appService.authUser(identifier, password);
   if (userInfo) {
     res.json({ info: userInfo, success: true });
   } else {
@@ -31,8 +31,8 @@ router.post("/api/get-user", async (req, res) => {
 });
 
 router.post("/api/create-user", async (req, res) => {
-  const { email } = req.body;
-  const userInfo = await appService.createUser(email);
+  const { email, username, password } = req.body;
+  const userInfo = await appService.createUser(email, username, password);
   if (userInfo) {
     res.json({ info: userInfo, success: true });
   } else {
