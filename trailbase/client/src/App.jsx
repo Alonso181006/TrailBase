@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Navbar from "./components/Navbar";
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
@@ -16,6 +17,12 @@ function App() {
 
   return (
     <Router>
+      {isAuthenticated ? (
+        <Navbar setIsAuthenticated={setIsAuthenticated} />
+      ) : (
+        <></>
+      )}
+
       <Routes>
         {/* Public Routes */}
         <Route
