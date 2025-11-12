@@ -5,9 +5,12 @@ function Home({ setIsAuthenticated }) {
   const navigate = useNavigate();
   const [userData, setUserData] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   async function handleLogin(e) {
     e.preventDefault();
+    setLoading(true);
+    setUserData("");
     const identifier = e.target.identifier.value;
     const password = e.target.password.value;
 
@@ -18,9 +21,10 @@ function Home({ setIsAuthenticated }) {
     });
 
     const data = await res.json();
+    setLoading(false);
 
     if (!data.info || data.info.length === 0) {
-      setUserData("user does not exist");
+      setUserData("User not found — create an account below!");
       setIsSignUp(true);
     } else {
       setIsAuthenticated(true);
@@ -30,6 +34,8 @@ function Home({ setIsAuthenticated }) {
 
   async function createUser(e) {
     e.preventDefault();
+    setLoading(true);
+    setUserData("");
     const email = e.target.email.value;
     const username = e.target.username.value;
     const password = e.target.password.value;
@@ -41,57 +47,103 @@ function Home({ setIsAuthenticated }) {
     });
 
     const data = await res.json();
+    setLoading(false);
+
+    if (data.error) {
+      setUserData("Account creation failed. Try again.");
+      return;
+    }
+
     setIsAuthenticated(true);
     navigate("/dashboard");
   }
 
   return (
-    <div className="p-4">
-      <h1>Welcome to the Home Page</h1>
-      <p>Anyone can view this page.</p>
-      <form className="relative" onSubmit={isSignUp ? createUser : handleLogin}>
-        {isSignUp ? (
-          <>
-            <input
-              name="email"
-              type="email"
-              placeholder="Enter Email"
-              required
-            />
-            <input
-              name="username"
-              type="text"
-              placeholder="Choose Username"
-              required
-            />
-            <input
-              name="password"
-              type="password"
-              placeholder="Create Password"
-              required
-            />
-          </>
-        ) : (
-          <>
-            <input
-              name="identifier"
-              type="text"
-              placeholder="Enter Email or Username"
-              required
-            />
-            <input
-              name="password"
-              type="password"
-              placeholder="Enter Password"
-              required
-            />
-          </>
+    <div className="min-h-screen flex flex-col justify-center items-center">
+      <div className="w-full max-w-md p-8 space-y-6">
+        <h1 className="text-3xl font-bold text-center text-blue-900">
+          {isSignUp ? "Create Account" : "Welcome Back"}
+        </h1>
+        {userData && (
+          <p className="text-center text-sm text-red-500 mt-2">{userData}</p>
         )}
+        <p className="text-center text-gray-500">
+          {isSignUp
+            ? "Sign up to get started with Trailbase"
+            : "Log in to access your dashboard"}
+        </p>
 
-        <button type="submit">{isSignUp ? "Sign Up" : "Log In"}</button>
-      </form>
+        <form
+          key={isSignUp ? "signup-form" : "login-form"}
+          onSubmit={isSignUp ? createUser : handleLogin}
+          className="space-y-4"
+        >
+          {isSignUp ? (
+            <>
+              <input
+                name="email"
+                type="email"
+                placeholder="Email"
+                required
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                name="username"
+                type="text"
+                placeholder="Username"
+                required
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                name="password"
+                type="password"
+                placeholder="Password"
+                required
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </>
+          ) : (
+            <>
+              <input
+                name="identifier"
+                type="text"
+                placeholder="Email or Username"
+                required
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+              <input
+                name="password"
+                type="password"
+                placeholder="Password"
+                required
+                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+              />
+            </>
+          )}
 
-      <h1>User Data: {userData}</h1>
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-lg transition duration-200 disabled:opacity-50"
+          >
+            {loading ? "Please wait..." : isSignUp ? "Sign Up" : "Log In"}
+          </button>
+        </form>
+
+        <div className="text-center">
+          <button
+            onClick={() => {
+              setIsSignUp(!isSignUp);
+              setUserData("");
+            }}
+            className="text-blue-800 hover:underline mt-3"
+          >
+            {isSignUp
+              ? "Already have an account? Log in"
+              : "Don't have an account? Sign up"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
