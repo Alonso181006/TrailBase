@@ -17,7 +17,7 @@ function Navbar({ setIsAuthenticated }) {
         </Link>
 
         <ul className="flex space-x-6 items-center">
-          <li>
+          <li className="space-x-6">
             <Link
               to="/dashboard"
               className="hover:text-blue-200 font-medium transition"
@@ -28,7 +28,7 @@ function Navbar({ setIsAuthenticated }) {
               to="/profile"
               className="hover:text-blue-200 font-medium transition"
             >
-              Dashboard
+              Profile
             </Link>
           </li>
           <li>
