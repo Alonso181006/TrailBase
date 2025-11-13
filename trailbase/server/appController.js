@@ -23,18 +23,43 @@ router.get("/demotable", async (req, res) => {
 router.post("/api/auth-user", async (req, res) => {
   const { identifier, password } = req.body;
   const userInfo = await appService.authUser(identifier, password);
-  if (userInfo) {
-    res.json({ info: userInfo, success: true });
+  if (userInfo.length > 0) {
+    res.json({ info: userInfo[0], success: true });
   } else {
-    res.status(500).json({ success: false });
+    res.json({ info: null, success: false });
   }
 });
 
 router.post("/api/create-user", async (req, res) => {
   const { email, username, password } = req.body;
   const userInfo = await appService.createUser(email, username, password);
-  if (userInfo) {
-    res.json({ info: userInfo, success: true });
+  if (userInfo.length > 0) {
+    res.json({ info: userInfo[0], success: true });
+  } else {
+    res.json({ info: null, success: false });
+  }
+});
+
+router.post("/api/get-user", async (req, res) => {
+  const { email } = req.body;
+  const userInfo = await appService.getUser(email);
+  if (userInfo.length > 0) {
+    res.json({ info: userInfo[0], success: true });
+  } else {
+    res.json({ info: null, success: false });
+  }
+});
+
+router.post("/api/update-user", async (req, res) => {
+  const { email, username, name, password } = req.body;
+  const updateResult = await appService.updateUser(
+    username,
+    name,
+    password,
+    email
+  );
+  if (updateResult) {
+    res.json({ success: true });
   } else {
     res.status(500).json({ success: false });
   }

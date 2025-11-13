@@ -27,6 +27,7 @@ function Home({ setUserData, setIsAuthenticated }) {
       setErrorMessage("User not found — create an account below!");
       setIsSignUp(true);
     } else {
+      alert(JSON.stringify(data.info, null, 2));
       setUserData(data.info);
       setIsAuthenticated(true);
       navigate("/dashboard");

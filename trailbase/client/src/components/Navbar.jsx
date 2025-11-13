@@ -24,6 +24,12 @@ function Navbar({ setIsAuthenticated }) {
             >
               Dashboard
             </Link>
+            <Link
+              to="/profile"
+              className="hover:text-blue-200 font-medium transition"
+            >
+              Dashboard
+            </Link>
           </li>
           <li>
             <button

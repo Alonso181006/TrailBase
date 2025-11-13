@@ -85,9 +85,9 @@ async function fetchDemotableFromDb() {
 async function authUser(login, password) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `SELECT email, username, pfpURL FROM Users  Users WHERE (email = :login OR username = :login) AND passwordHash = :password`,
+      `SELECT email AS "email", username AS "username", pfpURL AS "pfpURL" FROM Users WHERE (email = :login OR username = :login) AND passwordHash = :password`,
       { login, password },
-      { autoCommit: true }
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
     return result.rows;
   }).catch(() => {
@@ -104,14 +104,40 @@ async function createUser(email, username, password) {
     );
     const result = await connection.execute(
       `
-      SELECT email, username, pfpURL
+      SELECT email AS "email", username AS "username", pfpURL AS "pfpURL"
       FROM Users
       WHERE email = :email
       `,
       { email },
-      { autoCommit: true }
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
     return result.rows;
+  }).catch(() => {
+    return [];
+  });
+}
+
+async function getUser(email) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT email AS "email", username AS "username", pfpURL AS "pfpURL", name AS "name", passwordHash as "password" FROM Users WHERE email = :email`,
+      { email },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+    return result.rows;
+  }).catch(() => {
+    return [];
+  });
+}
+
+async function updateUser(newUsername, newName, newPassword, email) {
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `UPDATE Users SET username = :username, name = :newName, passwordHash = :password WHERE email = :email`,
+      { newUsername, newName, newPassword, email },
+      { autoCommit: true }
+    );
+    return result.rowsAffected && result.rowsAffected > 0;
   }).catch(() => {
     return [];
   });
@@ -209,4 +235,6 @@ module.exports = {
   initiateTrailbase,
   authUser,
   createUser,
+  getUser,
+  updateUser,
 };
