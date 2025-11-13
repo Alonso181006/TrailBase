@@ -1,16 +1,16 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
-function Home({ setIsAuthenticated }) {
+function Home({ setUserData, setIsAuthenticated }) {
   const navigate = useNavigate();
-  const [userData, setUserData] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleLogin(e) {
     e.preventDefault();
     setLoading(true);
-    setUserData("");
+    setErrorMessage("");
     const identifier = e.target.identifier.value;
     const password = e.target.password.value;
 
@@ -24,9 +24,10 @@ function Home({ setIsAuthenticated }) {
     setLoading(false);
 
     if (!data.info || data.info.length === 0) {
-      setUserData("User not found — create an account below!");
+      setErrorMessage("User not found — create an account below!");
       setIsSignUp(true);
     } else {
+      setUserData(data.info);
       setIsAuthenticated(true);
       navigate("/dashboard");
     }
@@ -35,7 +36,7 @@ function Home({ setIsAuthenticated }) {
   async function createUser(e) {
     e.preventDefault();
     setLoading(true);
-    setUserData("");
+    setErrorMessage("");
     const email = e.target.email.value;
     const username = e.target.username.value;
     const password = e.target.password.value;
@@ -50,9 +51,11 @@ function Home({ setIsAuthenticated }) {
     setLoading(false);
 
     if (data.error) {
-      setUserData("Account creation failed. Try again.");
+      setErrorMessage("Account creation failed. Try again.");
       return;
     }
+
+    setUserData(data.info);
 
     setIsAuthenticated(true);
     navigate("/dashboard");
@@ -64,8 +67,10 @@ function Home({ setIsAuthenticated }) {
         <h1 className="text-3xl font-bold text-center text-blue-900">
           {isSignUp ? "Create Account" : "Welcome Back"}
         </h1>
-        {userData && (
-          <p className="text-center text-sm text-red-500 mt-2">{userData}</p>
+        {errorMessage && (
+          <p className="text-center text-sm text-red-500 mt-2">
+            {errorMessage}
+          </p>
         )}
         <p className="text-center text-gray-500">
           {isSignUp
@@ -134,7 +139,7 @@ function Home({ setIsAuthenticated }) {
           <button
             onClick={() => {
               setIsSignUp(!isSignUp);
-              setUserData("");
+              setErrorMessage("");
             }}
             className="text-blue-800 hover:underline mt-3"
           >

@@ -1,7 +1,7 @@
 import React from "react";
 import { useEffect, useState } from "react";
 
-function Dashboard() {
+function Dashboard({ userData }) {
   const [dbStatus, setDbStatus] = useState("Checking...");
   const [loading, setLoading] = useState(true);
   const [demotable, setDemotable] = useState([]);
@@ -74,6 +74,8 @@ function Dashboard() {
 
   return (
     <div className="p-6 font-sans">
+      <h1 className="text-xl">Current User</h1>
+      {userData}
       <h1 className="text-xl">
         Database Connection Status:{" "}
         <span>{loading ? "Loading..." : dbStatus}</span>

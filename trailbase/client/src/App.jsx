@@ -10,9 +10,17 @@ function App() {
     () => localStorage.getItem("isAuthenticated") === "true"
   );
 
+  const [userData, setUserData] = useState(() => {
+    const storedUserData = localStorage.getItem("userData");
+    return storedUserData ? JSON.parse(storedUserData) : null;
+  });
+
   useEffect(() => {
     localStorage.setItem("isAuthenticated", isAuthenticated);
-  }, [isAuthenticated]);
+    if (userData) {
+      localStorage.setItem("userData", JSON.stringify(userData));
+    }
+  }, [isAuthenticated, userData]);
 
   return (
     <Router>
@@ -23,7 +31,7 @@ function App() {
           element={
             <Home
               setIsAuthenticated={setIsAuthenticated}
-              isAuthenticated={isAuthenticated}
+              setUserData={setUserData}
             />
           }
         />
@@ -33,7 +41,7 @@ function App() {
           path="/dashboard"
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <Dashboard isAuthenticated={isAuthenticated} />
+              <Dashboard userData={userData} />
             </ProtectedRoute>
           }
         />
