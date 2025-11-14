@@ -51,11 +51,12 @@ router.post("/api/get-user", async (req, res) => {
 });
 
 router.post("/api/update-user", async (req, res) => {
-  const { email, username, name, password } = req.body;
+  const { email, username, name, password, pfpURL } = req.body;
   const updateResult = await appService.updateUser(
     username,
     name,
     password,
+    pfpURL,
     email
   );
   if (updateResult) {

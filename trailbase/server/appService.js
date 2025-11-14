@@ -130,11 +130,11 @@ async function getUser(email) {
   });
 }
 
-async function updateUser(newUsername, newName, newPassword, email) {
+async function updateUser(newUsername, newName, newPassword, newpfpURL, email) {
   return await withOracleDB(async (connection) => {
     const result = await connection.execute(
-      `UPDATE Users SET username = :newUsername, name = :newName, passwordHash = :newPassword WHERE email = :email`,
-      { newUsername, newName, newPassword, email },
+      `UPDATE Users SET username = :newUsername, name = :newName, passwordHash = :newPassword, pfpURL = :newpfpURL WHERE email = :email`,
+      { newUsername, newName, newPassword, newpfpURL, email },
       { autoCommit: true }
     );
     return result.rowsAffected && result.rowsAffected > 0;

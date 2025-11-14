@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 
 function Profile({ userData }) {
+  const [preview, setPreview] = useState("");
   const [formData, setFormData] = useState({
     email: userData?.email || "",
     username: userData?.username || "",
@@ -8,6 +9,7 @@ function Profile({ userData }) {
     password: "",
     pfpURL: userData?.pfpURL || "",
   });
+  const [file, setFile] = useState(null);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -22,7 +24,6 @@ function Profile({ userData }) {
 
         const data = await res.json();
         if (data.success && data.info) {
-          alert(JSON.stringify(data.info, null, 2));
           setFormData((prev) => ({
             ...prev,
             ...data.info,
@@ -36,19 +37,63 @@ function Profile({ userData }) {
     fetchUser();
   }, [userData]);
 
+  const handleImageChange = (e) => {
+    const newFile = e.target.files[0];
+    if (!newFile) return;
+
+    const previewURL = URL.createObjectURL(newFile);
+    setPreview(previewURL);
+    setFile(newFile);
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  const uploadToCloudinary = async () => {
+    const data = new FormData();
+    data.append("file", file);
+    data.append("upload_preset", "trailbase_images");
+
+    const res = await fetch(
+      `https://api.cloudinary.com/v1_1/df9ba8tv5/image/upload`,
+      { method: "POST", body: data }
+    );
+
+    const result = await res.json();
+    if (!result.secure_url) {
+      alert("Image upload failed.");
+      return;
+    }
+
+    return result.secure_url;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    let finalPfpURL = formData.pfpURL;
+
+    if (file) {
+      try {
+        finalPfpURL = await uploadToCloudinary();
+      } catch (err) {
+        alert("Failed to upload profile picture.", err);
+        return;
+      }
+    }
+
+    const payload = {
+      ...formData,
+      pfpURL: finalPfpURL,
+    };
 
     try {
       const res = await fetch("/api/update-user", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
@@ -62,9 +107,28 @@ function Profile({ userData }) {
     }
   };
 
+  const displayedImage = preview || formData.pfpURL || "/default-pfp.png";
+
   return (
     <div className="max-w-lg mx-auto p-6">
-      <h2 className="text-2xl font-semibold mb-4">Edit Profile</h2>
+      <h2 className="text-2xl font-semibold mb-6">Edit Profile</h2>
+
+      <div className="flex flex-col items-center mb-6">
+        <img
+          src={displayedImage}
+          alt="Profile"
+          className="w-32 h-32 rounded-full object-cover border cursor-pointer hover:opacity-80 transition"
+          onClick={() => document.getElementById("pfp-input").click()}
+        />
+
+        <input
+          id="pfp-input"
+          type="file"
+          accept="image/*"
+          onChange={handleImageChange}
+          className="hidden"
+        />
+      </div>
 
       <form className="space-y-4" onSubmit={handleSubmit}>
         <input
@@ -72,33 +136,35 @@ function Profile({ userData }) {
           type="email"
           placeholder="Email"
           value={formData.email}
-          onChange={handleChange}
           readOnly
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          className="w-full p-3 border border-gray-300 rounded-lg bg-gray-100 cursor-not-allowed"
         />
+
         <input
           name="username"
           type="text"
           placeholder="Username"
           value={formData.username}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          className="w-full p-3 border border-gray-300 rounded-lg"
         />
+
         <input
           name="name"
           type="text"
           placeholder="Full Name"
           value={formData.name}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          className="w-full p-3 border border-gray-300 rounded-lg"
         />
+
         <input
           name="password"
           type="password"
-          placeholder="Password"
+          placeholder="New Password"
           value={formData.password}
           onChange={handleChange}
-          className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          className="w-full p-3 border border-gray-300 rounded-lg"
         />
 
         <button
