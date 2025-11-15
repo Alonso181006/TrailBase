@@ -1,7 +1,7 @@
 import React from "react";
 import { useEffect, useState } from "react";
 
-function Dashboard() {
+function Dashboard({ userData }) {
   const [dbStatus, setDbStatus] = useState("Checking...");
   const [loading, setLoading] = useState(true);
   const [demotable, setDemotable] = useState([]);
@@ -74,13 +74,15 @@ function Dashboard() {
 
   return (
     <div className="p-6 font-sans">
+      <h1 className="text-xl">Current User</h1>
+      {userData.email}
+      Email
+      {userData.EMAIL}
       <h1 className="text-xl">
         Database Connection Status:{" "}
         <span>{loading ? "Loading..." : dbStatus}</span>
       </h1>
-
       <hr className="my-4" />
-
       <h2>Show Demotable</h2>
       <table border="1">
         <thead>
@@ -99,15 +101,11 @@ function Dashboard() {
           ))}
         </tbody>
       </table>
-
       <hr className="my-4" />
-
       <h2>Reset Demotable</h2>
       <button onClick={resetTable}>Reset</button>
       <div>{resetMsg}</div>
-
       <hr className="my-4" />
-
       <h2>Insert Values into Demotable</h2>
       <form onSubmit={insertRecord}>
         <input name="insertId" type="number" placeholder="Enter ID" required />
@@ -115,9 +113,7 @@ function Dashboard() {
         <button type="submit">Insert</button>
       </form>
       <div>{insertMsg}</div>
-
       <hr className="my-4" />
-
       <h2>Update Name</h2>
       <form onSubmit={updateName}>
         <input name="oldName" type="text" placeholder="Old Name" required />
@@ -125,9 +121,7 @@ function Dashboard() {
         <button type="submit">Update</button>
       </form>
       <div>{updateMsg}</div>
-
       <hr className="my-4" />
-
       <h2>Count Tuples</h2>
       <button onClick={countRows}>Count</button>
       <div>{countMsg}</div>
