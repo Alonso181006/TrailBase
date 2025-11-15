@@ -11,7 +11,7 @@ function Dashboard({ userData }) {
   const [countMsg, setCountMsg] = useState("");
 
   async function fetchTable() {
-    const res = await fetch("/demotable");
+    const res = await fetch("/api/demotable");
     const data = await res.json();
     setDemotable(data.data || []);
   }
@@ -24,7 +24,7 @@ function Dashboard({ userData }) {
   }
 
   async function resetTable() {
-    const res = await fetch("/api/initiate-trailbase", { method: "POST" });
+    const res = await fetch("/api/initiate-demotable", { method: "POST" });
     const data = await res.json();
     if (data.success) {
       setResetMsg("Trailbase reset successfully!");
@@ -36,7 +36,7 @@ function Dashboard({ userData }) {
     e.preventDefault();
     const id = e.target.insertId.value;
     const name = e.target.insertName.value;
-    const res = await fetch("/insert-demotable", {
+    const res = await fetch("/api/insert-demotable", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, name }),
@@ -50,7 +50,7 @@ function Dashboard({ userData }) {
     e.preventDefault();
     const oldName = e.target.oldName.value;
     const newName = e.target.newName.value;
-    const res = await fetch("/update-name-demotable", {
+    const res = await fetch("/api/update-name-demotable", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ oldName, newName }),
@@ -61,7 +61,7 @@ function Dashboard({ userData }) {
   }
 
   async function countRows() {
-    const res = await fetch("/count-demotable");
+    const res = await fetch("/api/count-demotable");
     const data = await res.json();
     if (data.success) setCountMsg(`Count: ${data.count}`);
     else setCountMsg("Error counting rows.");

@@ -1,5 +1,5 @@
 const express = require("express");
-const appController = require("./appController");
+const { initializeConnectionPool } = require("./db/oraclePool");
 const path = require("path");
 
 // Load environment variables from .env file
@@ -22,11 +22,15 @@ app.use(express.json()); // Parse incoming JSON payloads
 // });
 
 // mount the router
-app.use("/", appController);
+app.use("/api", require("./routes/userRoutes"));
+app.use("/api", require("./routes/dbRoutes"));
+app.use("/api", require("./routes/demoRoutes"));
 
 app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
+
+initializeConnectionPool();
 
 // ----------------------------------------------------------
 // Starting the server
