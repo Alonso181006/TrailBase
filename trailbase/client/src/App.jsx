@@ -1,4 +1,9 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 import { useState, useEffect } from "react";
 
 import Home from "./pages/Home";
@@ -6,6 +11,7 @@ import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
+import ResetButton from "./components/ResetButton";
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
@@ -23,6 +29,23 @@ function App() {
       localStorage.setItem("userData", JSON.stringify(userData));
     }
   }, [isAuthenticated, userData]);
+
+  async function resetTable() {
+    const res = await fetch("/api/initiate-trailbase", { method: "POST" });
+    const data = await res.json();
+    if (data.success) {
+      alert("Trailbase reset successfully!");
+    } else alert("Error resetting table.");
+  }
+
+  const resetApp = () => {
+    localStorage.removeItem("isAuthenticated");
+    localStorage.removeItem("userData");
+    setIsAuthenticated(false);
+    setUserData(null);
+    resetTable();
+    <Navigate to="/" replace />;
+  };
 
   return (
     <Router>
@@ -63,6 +86,7 @@ function App() {
           }
         />
       </Routes>
+      <ResetButton resetApp={resetApp} />
     </Router>
   );
 }
