@@ -3,6 +3,8 @@ const express = require("express");
 const router = express.Router();
 const trailController = require("../controllers/trailController");
 
+//defines the api endpoint, connect urls to controllers. 
 router.post("/search", trailController.searchTrails);
 
 module.exports = router;
+

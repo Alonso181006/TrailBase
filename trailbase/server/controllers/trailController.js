@@ -1,6 +1,11 @@
 // controllers/trailController.js
 const trailService = require("../services/trailService");
 
+
+//Receives the request body from frontend (filters).
+//Validates (exists+array), calls trailService.searchTrails(filters) to get data.
+//Sends JSON response back to frontend. 
+
 exports.searchTrails = async (req, res) => {
   try {
     const { filters } = req.body;
