@@ -1,0 +1,49 @@
+const userService = require("../services/userService");
+
+async function authUser(req, res) {
+  const { identifier, password } = req.body;
+  const rows = await userService.authUser(identifier, password);
+
+  res.json({
+    success: rows.length > 0,
+    info: rows[0] ?? null,
+  });
+}
+
+async function createUser(req, res) {
+  const { email, username, password } = req.body;
+  const rows = await userService.createUser(email, username, password);
+
+  res.json({
+    success: rows.length > 0,
+    info: rows[0] ?? null,
+  });
+}
+
+async function getUser(req, res) {
+  const { email } = req.body;
+  const rows = await userService.getUser(email);
+
+  res.json({
+    success: rows.length > 0,
+    info: rows[0] ?? null,
+  });
+}
+
+async function updateUser(req, res) {
+  const { email, username, name, password, pfpURL } = req.body;
+  const updateResult = await appService.updateUser(
+    username,
+    name,
+    password,
+    pfpURL,
+    email
+  );
+  if (updateResult) {
+    res.json({ success: true });
+  } else {
+    res.status(500).json({ success: false });
+  }
+}
+
+module.exports = { authUser, createUser, getUser, updateUser };
