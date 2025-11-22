@@ -9,6 +9,8 @@ import { useState, useEffect } from "react";
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
+import TrailSearch from "./pages/TrailSearch";
+import UsersByTrail from "./pages/UsersByTrail";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
 import ResetButton from "./components/ResetButton";
@@ -73,6 +75,24 @@ function App() {
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <Dashboard userData={userData} />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/trails"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <TrailSearch />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/hikes"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <UsersByTrail />
             </ProtectedRoute>
           }
         />
