@@ -25,6 +25,8 @@ app.use(express.json()); // Parse incoming JSON payloads
 app.use("/api", require("./routes/userRoutes"));
 app.use("/api", require("./routes/dbRoutes"));
 app.use("/api", require("./routes/demoRoutes"));
+app.use("/api/trails", require("./routes/trailRoutes"));
+app.use("/api/hikes", require("./routes/hikeRoutes"));
 
 app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
