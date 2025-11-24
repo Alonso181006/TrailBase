@@ -1,51 +1,75 @@
 // services/trailService.js
-const db = require("../config/db");
+const { withOracleDB } = require("../db/oraclePool");
+const oracledb = require("oracledb");
 
-// Has a base query.
-// Dynamic Query Building: uses the filters array to build query. 
-// Params prevent SQL Injection (?)
-// Executes query using DB module, returns rows to controller. 
-exports.searchTrails = async (filters) => {
-  let query = `
-    SELECT t.trail_id, t.name, t.location, t.length_km, d.difficulty_name
-    FROM Trails t
-    JOIN Difficulty d ON t.difficulty_id = d.difficulty_id
-    WHERE 1=1
-  `;
+//
+// SELECTION QUERY — dynamic AND/OR search
+//
+async function searchTrails(filters) {
+  return await withOracleDB(async (connection) => {
+    let query = `
+      SELECT t.trailID AS "trailID",
+             t.name AS "name",
+             t.location AS "location",
+             t.lengthKm AS "lengthKm",
+             d.difficulty_name AS "difficulty"
+      FROM Trail t
+      JOIN Difficulty d ON t.difficultyID = d.difficultyID
+      WHERE 1 = 1
+    `;
 
-  const params = [];
+    const params = {};
 
-  filters.forEach((f) => {
-    const { attribute, operator, value, logic } = f;
+    filters.forEach((f, index) => {
+      const key = `param${index}`;
+      query += ` ${f.logic} ${f.attribute} ${f.operator} :${key}`;
+      params[key] = f.value;
+    });
 
-    query += ` ${logic} ${attribute} ${operator} ?`;
-    params.push(value);
+    console.log("QUERY:", query);
+    console.log("PARAMS:", params);
+
+    const result = await connection.execute(query, params, {
+      outFormat: oracledb.OUT_FORMAT_OBJECT,
+    });
+
+    return result.rows;
+  }).catch((err) => {
+    console.error("searchTrails ERROR:", err);
+    return [];
   });
+}
 
-  console.log("SQL QUERY:", query);
-  console.log("PARAMS:", params);
-
-  const [rows] = await db.execute(query, params);
-  return rows;
-};
-
-
-const db = require("./dbService");
-
+//
+// AGGREGATION HAVING QUERY — popular trails
+//
 async function getPopularTrails(minCount) {
-  const sql = `
-    SELECT t.name, t.location, COUNT(h.hikeID) AS hikeCount
-    FROM Trail t
-    JOIN Hike h ON t.name = h.name AND t.location = h.location
-    GROUP BY t.name, t.location
-    HAVING COUNT(h.hikeID) > :minCount
-  `;
+  return await withOracleDB(async (connection) => {
+    const sql = `
+      SELECT t.name AS "name",
+             t.location AS "location",
+             COUNT(h.hikeID) AS "hikeCount"
+      FROM Trail t
+      JOIN Hike h ON t.trailID = h.trailID
+      GROUP BY t.name, t.location
+      HAVING COUNT(h.hikeID) > :minCount
+      ORDER BY hikeCount DESC
+    `;
 
-  const result = await db.execute(sql, { minCount });
-  return result.rows;
+    const result = await connection.execute(
+      sql,
+      { minCount },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    return result.rows;
+  }).catch((err) => {
+    console.error("getPopularTrails ERROR:", err);
+    return [];
+  });
 }
 
 module.exports = {
+  searchTrails,
   getPopularTrails,
 };
-

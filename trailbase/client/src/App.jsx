@@ -11,6 +11,8 @@ import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import TrailSearch from "./pages/TrailSearch";
 import UsersByTrail from "./pages/UsersByTrail";
+import PopularTrails from "./pages/PopularTrails";
+import PowerUsers from "./pages/PowerUsers";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
 import ResetButton from "./components/ResetButton";
@@ -93,6 +95,24 @@ function App() {
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <UsersByTrail />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/popular-trails"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <PopularTrails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/power-users"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <PowerUsers />
             </ProtectedRoute>
           }
         />
