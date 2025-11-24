@@ -21,3 +21,20 @@ exports.searchTrails = async (req, res) => {
     res.status(500).json({ error: "Internal server error" });
   }
 };
+
+async function getPopularTrails(req, res) {
+  const { minCount } = req.body;
+
+  try {
+    const trails = await trailService.getPopularTrails(minCount);
+    res.json({ success: true, trails });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, error: "Server error" });
+  }
+}
+
+module.exports = {
+  getPopularTrails
+};
+

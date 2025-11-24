@@ -46,4 +46,20 @@ async function updateUser(req, res) {
   }
 }
 
-module.exports = { authUser, createUser, getUser, updateUser };
+async function getPowerUsers(req, res) {
+  try {
+    const users = await userService.getPowerUsers();
+    res.json({ success: true, users });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false });
+  }
+}
+
+
+module.exports = { 
+  authUser, 
+  createUser, 
+  getUser, 
+  updateUser,
+  getPowerUsers, };

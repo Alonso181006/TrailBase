@@ -28,3 +28,24 @@ exports.searchTrails = async (filters) => {
   const [rows] = await db.execute(query, params);
   return rows;
 };
+
+
+const db = require("./dbService");
+
+async function getPopularTrails(minCount) {
+  const sql = `
+    SELECT t.name, t.location, COUNT(h.hikeID) AS hikeCount
+    FROM Trail t
+    JOIN Hike h ON t.name = h.name AND t.location = h.location
+    GROUP BY t.name, t.location
+    HAVING COUNT(h.hikeID) > :minCount
+  `;
+
+  const result = await db.execute(sql, { minCount });
+  return result.rows;
+}
+
+module.exports = {
+  getPopularTrails,
+};
+

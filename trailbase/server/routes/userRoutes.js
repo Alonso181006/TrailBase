@@ -6,5 +6,6 @@ router.post("/auth-user", userController.authUser);
 router.post("/get-user", userController.getUser);
 router.post("/create-user", userController.createUser);
 router.post("/update-user", userController.updateUser);
+router.get("/power-users", userController.getPowerUsers);
 
 module.exports = router;
