@@ -31,6 +31,18 @@ function Navbar({ setIsAuthenticated }) {
             >
               Profile
             </Link>
+            <Link
+              to="/trails"
+              className="hover:text-blue-200 font-medium transition"
+            >
+              Trails
+            </Link>
+            <Link
+              to="/hikes"
+              className="hover:text-blue-200 font-medium transition"
+            >
+              Hikes
+            </Link>
           </li>
           <li>
             <button
