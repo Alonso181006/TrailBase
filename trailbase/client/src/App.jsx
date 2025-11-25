@@ -10,6 +10,7 @@ import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import TrailSearch from "./pages/TrailSearch";
+import InsertPost from "./pages/InsertPost";
 import UsersByTrail from "./pages/UsersByTrail";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
@@ -84,6 +85,15 @@ function App() {
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <TrailSearch />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/post"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <InsertPost />
             </ProtectedRoute>
           }
         />

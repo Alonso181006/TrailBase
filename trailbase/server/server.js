@@ -27,6 +27,8 @@ app.use("/api", require("./routes/dbRoutes"));
 app.use("/api", require("./routes/demoRoutes"));
 app.use("/api/trails", require("./routes/trailRoutes"));
 app.use("/api/hikes", require("./routes/hikeRoutes"));
+app.use("/api/post", require("./routes/postRoutes"));
+
 
 app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
