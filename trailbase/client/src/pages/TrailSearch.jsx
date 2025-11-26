@@ -13,40 +13,21 @@ export default function TrailSearch() {
     const filters = [];
 
     // The server's trailService expects attribute names like `t.name`, `t.length_km`, `d.difficulty_name`.
+    // Build filters using friendly attribute names the server maps to real columns
     if (name.trim()) {
-      filters.push({
-        attribute: "t.name",
-        operator: "LIKE",
-        value: `%${name.trim()}%`,
-        logic: "AND",
-      });
+      filters.push({ attribute: "name", operator: "LIKE", value: `%${name.trim()}%`, logic: "AND" });
     }
 
     if (location.trim()) {
-      filters.push({
-        attribute: "t.location",
-        operator: "LIKE",
-        value: `%${location.trim()}%`,
-        logic: filters.length === 0 ? "AND" : connector,
-      });
+      filters.push({ attribute: "location", operator: "LIKE", value: `%${location.trim()}%`, logic: filters.length === 0 ? "AND" : connector });
     }
 
     if (difficulty) {
-      filters.push({
-        attribute: "d.difficulty_name",
-        operator: "=",
-        value: difficulty,
-        logic: filters.length === 0 ? "AND" : connector,
-      });
+      filters.push({ attribute: "difficulty", operator: "=", value: difficulty, logic: filters.length === 0 ? "AND" : connector });
     }
 
     if (minLength) {
-      filters.push({
-        attribute: "t.length_km",
-        operator: ">=",
-        value: Number(minLength),
-        logic: filters.length === 0 ? "AND" : connector,
-      });
+      filters.push({ attribute: "length", operator: ">=", value: Number(minLength), logic: filters.length === 0 ? "AND" : connector });
     }
 
     return filters;
