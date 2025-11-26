@@ -33,7 +33,7 @@ export default function UsersByTrail() {
 
   return (
     <div className="p-6">
-      <h2 className="text-xl mb-4">Get Users By Trail</h2>
+      <h2 className="text-xl mb-4">Get Users By Trail - Hikes</h2>
       <form onSubmit={onSubmit} className="space-y-3">
         <div>
           <label className="block text-sm">Trail Name</label>
