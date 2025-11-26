@@ -73,3 +73,27 @@ module.exports = {
   searchTrails,
   getPopularTrails,
 };
+
+// Retrieve all trails (simple select) - used by frontend to list everything
+async function getAllTrails() {
+  return await withOracleDB(async (connection) => {
+    const sql = `
+      SELECT t.trailID AS "trailID",
+             t.name AS "name",
+             t.location AS "location",
+             t.length AS "length",
+             t.elevationGain AS "elevationGain"
+      FROM Trail t
+      ORDER BY t.name
+    `;
+
+    const result = await connection.execute(sql, {}, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    return result.rows;
+  }).catch((err) => {
+    console.error('getAllTrails ERROR:', err);
+    return [];
+  });
+}
+
+// expose it
+module.exports.getAllTrails = getAllTrails;

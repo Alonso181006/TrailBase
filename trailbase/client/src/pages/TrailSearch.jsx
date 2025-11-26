@@ -81,6 +81,21 @@ export default function TrailSearch() {
     }
   }
 
+  async function fetchAll() {
+    setError(null);
+    try {
+      const res = await fetch('/api/trails/all');
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Failed to load trails');
+        return;
+      }
+      setResults(Array.isArray(data.trails) ? data.trails : []);
+    } catch (err) {
+      setError(String(err));
+    }
+  }
+
   return (
     <div className="p-6">
       <h2 className="text-xl mb-4">Search Trails</h2>
@@ -120,7 +135,8 @@ export default function TrailSearch() {
         </div>
 
         <div>
-          <button type="submit" className="bg-blue-600 text-white px-3 py-1 rounded">Search</button>
+          <button type="submit" className="bg-blue-600 text-white px-3 py-1 rounded mr-2">Search</button>
+          <button type="button" onClick={fetchAll} className="bg-green-600 text-white px-3 py-1 rounded">Load all trails</button>
         </div>
       </form>
 
