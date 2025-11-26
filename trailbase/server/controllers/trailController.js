@@ -1,12 +1,8 @@
 // controllers/trailController.js
 const trailService = require("../services/trailService");
 
-
-//Receives the request body from frontend (filters).
-//Validates (exists+array), calls trailService.searchTrails(filters) to get data.
-//Sends JSON response back to frontend. 
-
-exports.searchTrails = async (req, res) => {
+// SELECTION QUERY ------------------------------------
+async function searchTrails(req, res) {
   try {
     const { filters } = req.body;
 
@@ -20,4 +16,23 @@ exports.searchTrails = async (req, res) => {
     console.error("Error searching trails:", err);
     res.status(500).json({ error: "Internal server error" });
   }
+}
+
+// HAVING QUERY ----------------------------------------
+async function getPopularTrails(req, res) {
+  try {
+    const { minCount } = req.body;
+
+    const trails = await trailService.getPopularTrails(minCount);
+    res.json({ success: true, trails });
+  } catch (err) {
+    console.error("Error fetching popular trails:", err);
+    res.status(500).json({ success: false, error: "Server error" });
+  }
+}
+
+// EXPORT BOTH FUNCTIONS
+module.exports = {
+  searchTrails,
+  getPopularTrails
 };
