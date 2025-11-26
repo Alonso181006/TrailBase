@@ -38,6 +38,13 @@ function Navbar({ setIsAuthenticated }) {
               Trails
             </Link>
             <Link
+              to="/post"
+              className="hover:text-blue-200 font-medium transition"
+            >
+              Post
+            </Link>
+            
+            <Link
               to="/hikes"
               className="hover:text-blue-200 font-medium transition"
             >

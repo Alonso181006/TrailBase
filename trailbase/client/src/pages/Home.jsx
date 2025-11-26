@@ -114,7 +114,7 @@ function Home({ setUserData, setIsAuthenticated }) {
               <input
                 name="identifier"
                 type="text"
-                placeholder="Email or Username"
+                placeholder="Username"
                 required
                 className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
               />
