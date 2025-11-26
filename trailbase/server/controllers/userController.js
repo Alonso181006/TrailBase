@@ -56,10 +56,22 @@ async function getPowerUsers(req, res) {
   }
 }
 
+async function getAllUsers(req, res) {
+  try {
+    const users = await userService.getAllUsers();
+    res.json({ success: true, users });
+  } catch (err) {
+    console.error('Error fetching all users:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+}
+
 
 module.exports = { 
   authUser, 
   createUser, 
   getUser, 
   updateUser,
-  getPowerUsers, };
+  getPowerUsers,
+  getAllUsers,
+};

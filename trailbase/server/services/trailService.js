@@ -6,36 +6,58 @@ const oracledb = require("oracledb");
 // SELECTION QUERY — dynamic AND/OR search
 //
 async function searchTrails(filters) {
+  // Expect filters to be an array of objects: { attribute: 'name'|'location'|'difficulty'|'length', operator, value, logic }
   return await withOracleDB(async (connection) => {
     let query = `
       SELECT t.trailID AS "trailID",
              t.name AS "name",
              t.location AS "location",
-             t.lengthKm AS "lengthKm",
-             d.difficulty_name AS "difficulty"
+             t.length AS "length",
+             t.elevationGain AS "elevationGain",
+             ld.difficulty AS "difficulty"
       FROM Trail t
-      JOIN Difficulty d ON t.difficultyID = d.difficultyID
+      LEFT JOIN LocationDifficulty ld ON t.location = ld.location
       WHERE 1 = 1
     `;
 
     const params = {};
 
     filters.forEach((f, index) => {
-      const key = `param${index}`;
-      query += ` ${f.logic} ${f.attribute} ${f.operator} :${key}`;
+      const key = `p${index}`;
+      let column;
+      switch ((f.attribute || '').toLowerCase()) {
+        case 'name':
+          column = 't.name';
+          break;
+        case 'location':
+          column = 't.location';
+          break;
+        case 'difficulty':
+          column = 'ld.difficulty';
+          break;
+        case 'length':
+        case 'minlength':
+          column = 't.length';
+          break;
+        default:
+          column = f.attribute; // fallback (in case caller used full column name)
+      }
+
+      // If operator is LIKE and value is a JS string without % already, allow caller to pass %...%
+      query += ` ${index === 0 ? 'AND' : (f.logic || 'AND')} ${column} ${f.operator} :${key}`;
       params[key] = f.value;
     });
 
-    console.log("QUERY:", query);
-    console.log("PARAMS:", params);
+    console.log('searchTrails QUERY:', query);
+    console.log('searchTrails PARAMS:', params);
 
     const result = await connection.execute(query, params, {
       outFormat: oracledb.OUT_FORMAT_OBJECT,
     });
 
-    return result.rows;
+    return result.rows || [];
   }).catch((err) => {
-    console.error("searchTrails ERROR:", err);
+    console.error('searchTrails ERROR:', err);
     return [];
   });
 }
@@ -73,3 +95,29 @@ module.exports = {
   searchTrails,
   getPopularTrails,
 };
+
+// Retrieve all trails (simple select) - used by frontend to list everything
+async function getAllTrails() {
+  return await withOracleDB(async (connection) => {
+    const sql = `
+      SELECT t.trailID AS "trailID",
+             t.name AS "name",
+             t.location AS "location",
+             t.length AS "length",
+             t.elevationGain AS "elevationGain",
+             ld.difficulty AS "difficulty"
+      FROM Trail t
+      LEFT JOIN LocationDifficulty ld ON t.location = ld.location
+      ORDER BY t.name
+    `;
+
+    const result = await connection.execute(sql, {}, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    return result.rows;
+  }).catch((err) => {
+    console.error('getAllTrails ERROR:', err);
+    return [];
+  });
+}
+
+// expose it
+module.exports.getAllTrails = getAllTrails;

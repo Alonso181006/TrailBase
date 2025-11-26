@@ -7,5 +7,7 @@ router.post("/get-user", userController.getUser);
 router.post("/create-user", userController.createUser);
 router.post("/update-user", userController.updateUser);
 router.post("/power-users", userController.getPowerUsers);
+// list all users
+router.get("/all", userController.getAllUsers);
 
 module.exports = router;

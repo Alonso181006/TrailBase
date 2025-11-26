@@ -20,3 +20,13 @@ exports.getUsersByTrail = async (req, res) => {
     res.status(500).json({ success: false, error: err.message });
   }
 };
+
+exports.getAllHikes = async (req, res) => {
+  try {
+    const hikes = await require('../services/hikeService').getAllHikes();
+    res.json({ success: true, hikes });
+  } catch (err) {
+    console.error('Error fetching all hikes:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+};

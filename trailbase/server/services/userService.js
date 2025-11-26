@@ -121,3 +121,17 @@ module.exports = {
   updateUser,
   getPowerUsers,
 };
+
+// Return all users
+async function getAllUsers() {
+  return await withOracleDB(async (connection) => {
+    const sql = `SELECT email AS "email", username AS "username", name AS "name", joinDate AS "joinDate" FROM Users ORDER BY username`;
+    const result = await connection.execute(sql, {}, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    return result.rows;
+  }).catch((err) => {
+    console.error('getAllUsers ERROR:', err);
+    return [];
+  });
+}
+
+module.exports.getAllUsers = getAllUsers;

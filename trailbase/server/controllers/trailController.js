@@ -31,8 +31,20 @@ async function getPopularTrails(req, res) {
   }
 }
 
+// Return all trails
+async function getAllTrails(req, res) {
+  try {
+    const trails = await trailService.getAllTrails();
+    res.json({ success: true, trails });
+  } catch (err) {
+    console.error('Error fetching all trails:', err);
+    res.status(500).json({ success: false, error: 'Server error' });
+  }
+}
+
 // EXPORT BOTH FUNCTIONS
 module.exports = {
   searchTrails,
-  getPopularTrails
+  getPopularTrails,
+  getAllTrails,
 };

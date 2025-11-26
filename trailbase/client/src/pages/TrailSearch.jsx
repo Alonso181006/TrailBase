@@ -13,40 +13,21 @@ export default function TrailSearch() {
     const filters = [];
 
     // The server's trailService expects attribute names like `t.name`, `t.length_km`, `d.difficulty_name`.
+    // Build filters using friendly attribute names the server maps to real columns
     if (name.trim()) {
-      filters.push({
-        attribute: "t.name",
-        operator: "LIKE",
-        value: `%${name.trim()}%`,
-        logic: "AND",
-      });
+      filters.push({ attribute: "name", operator: "LIKE", value: `%${name.trim()}%`, logic: "AND" });
     }
 
     if (location.trim()) {
-      filters.push({
-        attribute: "t.location",
-        operator: "LIKE",
-        value: `%${location.trim()}%`,
-        logic: filters.length === 0 ? "AND" : connector,
-      });
+      filters.push({ attribute: "location", operator: "LIKE", value: `%${location.trim()}%`, logic: filters.length === 0 ? "AND" : connector });
     }
 
     if (difficulty) {
-      filters.push({
-        attribute: "d.difficulty_name",
-        operator: "=",
-        value: difficulty,
-        logic: filters.length === 0 ? "AND" : connector,
-      });
+      filters.push({ attribute: "difficulty", operator: "=", value: difficulty, logic: filters.length === 0 ? "AND" : connector });
     }
 
     if (minLength) {
-      filters.push({
-        attribute: "t.length_km",
-        operator: ">=",
-        value: Number(minLength),
-        logic: filters.length === 0 ? "AND" : connector,
-      });
+      filters.push({ attribute: "length", operator: ">=", value: Number(minLength), logic: filters.length === 0 ? "AND" : connector });
     }
 
     return filters;
@@ -76,6 +57,21 @@ export default function TrailSearch() {
 
       // trailController returns rows array directly
       setResults(Array.isArray(data) ? data : data.rows || data);
+    } catch (err) {
+      setError(String(err));
+    }
+  }
+
+  async function fetchAll() {
+    setError(null);
+    try {
+      const res = await fetch('/api/trails/all');
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Failed to load trails');
+        return;
+      }
+      setResults(Array.isArray(data.trails) ? data.trails : []);
     } catch (err) {
       setError(String(err));
     }
@@ -120,7 +116,8 @@ export default function TrailSearch() {
         </div>
 
         <div>
-          <button type="submit" className="bg-blue-600 text-white px-3 py-1 rounded">Search</button>
+          <button type="submit" className="bg-blue-600 text-white px-3 py-1 rounded mr-2">Search</button>
+          <button type="button" onClick={fetchAll} className="bg-green-600 text-white px-3 py-1 rounded">Load all trails</button>
         </div>
       </form>
 
