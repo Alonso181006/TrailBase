@@ -1,0 +1,108 @@
+import React, { useState } from "react";
+
+export default function PopularTrails() {
+  const [minCount, setMinCount] = useState("");
+  const [trails, setTrails] = useState([]);
+  const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(false);
+
+  async function onSubmit(e) {
+    e && e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    if (minCount === "" || isNaN(minCount) || Number(minCount) < 0) {
+      setError("Please enter a valid minimum hike count");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await fetch("/api/trails/popular", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ minCount: Number(minCount) }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Request failed");
+        setTrails([]);
+        setLoading(false);
+        return;
+      }
+
+      setTrails((data && data.trails) || data || []);
+    } catch (err) {
+      setError(String(err));
+      setTrails([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="p-6">
+      <h2 className="text-2xl font-bold mb-4">Popular Trails</h2>
+      <p className="text-gray-600 mb-4">Find trails with a minimum number of hikes.</p>
+
+      <form onSubmit={onSubmit} className="space-y-3 mb-6">
+        <div>
+          <label className="block text-sm font-medium mb-1">Minimum Hike Count</label>
+          <input
+            type="number"
+            value={minCount}
+            onChange={(e) => setMinCount(e.target.value)}
+            placeholder="e.g., 5"
+            className="border border-gray-300 p-2 w-full rounded"
+            min="0"
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading}
+          className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:bg-gray-400"
+        >
+          {loading ? "Loading..." : "Display Popular Trails"}
+        </button>
+      </form>
+
+      {error && <div className="text-red-600 mb-4">{error}</div>}
+
+      {trails.length > 0 && (
+        <div>
+          <h3 className="text-lg font-semibold mb-3">Results ({trails.length} trails)</h3>
+          <table className="w-full border-collapse border border-gray-300">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="border border-gray-300 px-3 py-2 text-left">Trail Name</th>
+                <th className="border border-gray-300 px-3 py-2 text-left">Location</th>
+                <th className="border border-gray-300 px-3 py-2 text-center">Hike Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              {trails.map((trail, i) => (
+                <tr key={i} className="hover:bg-gray-50">
+                  <td className="border border-gray-300 px-3 py-2">
+                    {trail.name || trail.NAME || trail[0]}
+                  </td>
+                  <td className="border border-gray-300 px-3 py-2">
+                    {trail.location || trail.LOCATION || trail[1]}
+                  </td>
+                  <td className="border border-gray-300 px-3 py-2 text-center font-semibold">
+                    {trail.hikeCount || trail.HIKECOUNT || trail[2]}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {trails.length === 0 && !error && !loading && (
+        <p className="text-gray-500">Enter a minimum count and click the button to see results.</p>
+      )}
+    </div>
+  );
+}
