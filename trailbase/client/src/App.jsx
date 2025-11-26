@@ -12,6 +12,7 @@ import Profile from "./pages/Profile";
 import TrailSearch from "./pages/TrailSearch";
 import InsertPost from "./pages/InsertPost";
 import UsersByTrail from "./pages/UsersByTrail";
+import Hikes from "./pages/Hikes";
 import PopularTrails from "./pages/PopularTrails";
 import PowerUsers from "./pages/PowerUsers";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -105,6 +106,15 @@ function App() {
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <UsersByTrail />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/all-hikes"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <Hikes />
             </ProtectedRoute>
           }
         />

@@ -34,6 +34,26 @@ export default function PowerUsers() {
     }
   }
 
+  async function fetchAllUsers() {
+    setError(null);
+    setLoading(true);
+    try {
+      const res = await fetch('/api/users/all');
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Failed to load users');
+        setUsers([]);
+        return;
+      }
+      setUsers(data.users || []);
+    } catch (err) {
+      setError(String(err));
+      setUsers([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="p-6">
       <h2 className="text-2xl font-bold mb-4">Power Users</h2>
@@ -47,6 +67,13 @@ export default function PowerUsers() {
         className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 disabled:bg-gray-400 mb-6"
       >
         {loading ? "Loading..." : "Display Power Users"}
+      </button>
+      <button
+        onClick={fetchAllUsers}
+        disabled={loading}
+        className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:bg-gray-400 mb-6 ml-3"
+      >
+        {loading ? "Loading..." : "Load All Users"}
       </button>
 
       {error && <div className="text-red-600 mb-4">{error}</div>}
