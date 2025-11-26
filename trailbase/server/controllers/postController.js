@@ -12,7 +12,6 @@ async function insertPost(req, res) {
 
         res.json({
           success: true,
-        //   users
         });
       } catch (err) {
         console.error("Error inserting post into database:", err);
@@ -58,4 +57,14 @@ async function isAlbumAvail(req, res) {
       }
 }
 
-module.exports = {insertPost, isAlbumAvail};
+async function getAlbums(req, res) {
+    try {
+      const albums = await postService.getAlbums();
+      res.json({ albums: albums });
+    } catch (err) {
+      console.error("Get albums error:", err);
+      res.status(500).json({ error: "Failed to fetch albums" });
+    }
+  }
+
+module.exports = {insertPost, isAlbumAvail, getAlbums};

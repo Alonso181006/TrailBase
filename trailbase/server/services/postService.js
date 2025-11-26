@@ -31,7 +31,7 @@ async function isAlbumUnique(photoAlbumID) {
     }).catch((err) => {
         console.error("Oracle select error:", err);
         throw err;
-    })
+    });
 }
 
 async function isAlbumCreated(photoAlbumID) {
@@ -47,7 +47,20 @@ async function isAlbumCreated(photoAlbumID) {
     }).catch((err) => {
         console.error("Oracle select error:", err);
         throw err;
-    })
+    });
 }
 
-module.exports = { insertPost, isAlbumUnique, isAlbumCreated}
+async function getAlbums() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT * 
+            FROM PhotoAlbums`
+        );
+        return result.rows;
+    }).catch((err) => {
+        console.error("Oracle select error:", err);
+        throw err;
+    });
+}
+
+module.exports = { insertPost, isAlbumUnique, isAlbumCreated, getAlbums}
