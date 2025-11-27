@@ -67,24 +67,27 @@ async function searchTrails(filters) {
 //
 async function getPopularTrails(minCount) {
   return await withOracleDB(async (connection) => {
+    // Ensure minCount is a number (default 0). Use LEFT JOIN so trails with zero hikes
+    // are included when minCount is 0. Use >= so "minimum of the given number" is inclusive.
+    const min = Number(minCount) || 0;
     const sql = `
-      SELECT t.name AS "name",
-             t.location AS "location",
-             COUNT(h.hikeID) AS "hikeCount"
-      FROM Trail t
-      JOIN Hike h ON t.trailID = h.trailID
-      GROUP BY t.name, t.location
-      HAVING COUNT(h.hikeID) > :minCount
-      ORDER BY hikeCount DESC
-    `;
+        SELECT t.name AS "name",
+               t.location AS "location",
+               COUNT(h.hikeID) AS "hikeCount"
+        FROM Trail t
+        LEFT JOIN Hike h ON t.trailID = h.trailID
+        GROUP BY t.name, t.location
+        HAVING COUNT(h.hikeID) >= :minCount
+        ORDER BY hikeCount DESC
+      `;
 
-    const result = await connection.execute(
-      sql,
-      { minCount },
-      { outFormat: oracledb.OUT_FORMAT_OBJECT }
-    );
+      const result = await connection.execute(
+        sql,
+        { minCount: min },
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
 
-    return result.rows;
+      return result.rows || [];
   }).catch((err) => {
     console.error("getPopularTrails ERROR:", err);
     return [];
@@ -110,6 +113,27 @@ async function getAllTrails() {
     return result.rows;
   }).catch((err) => {
     console.error('getAllTrails ERROR:', err);
+    return [];
+  });
+}
+
+// Return all trails with their hike counts (for frontend listing)
+async function getAllTrailsWithHikeCounts() {
+  return await withOracleDB(async (connection) => {
+    const sql = `
+      SELECT t.name AS "name",
+             t.location AS "location",
+             COUNT(h.hikeID) AS "hikeCount"
+      FROM Trail t
+      LEFT JOIN Hike h ON t.trailID = h.trailID
+      GROUP BY t.name, t.location
+      ORDER BY t.name
+    `;
+
+    const result = await connection.execute(sql, {}, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    return result.rows || [];
+  }).catch((err) => {
+    console.error('getAllTrailsWithHikeCounts ERROR:', err);
     return [];
   });
 }
@@ -141,6 +165,7 @@ async function getCompletionists() {
 module.exports = {
     searchTrails,
     getPopularTrails,
-    getAllTrails, 
+  getAllTrails,
+  getAllTrailsWithHikeCounts,
     getCompletionists
   };

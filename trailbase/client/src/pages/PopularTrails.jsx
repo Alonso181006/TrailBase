@@ -5,6 +5,7 @@ export default function PopularTrails() {
   const [trails, setTrails] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [showAllWithCounts, setShowAllWithCounts] = useState(false);
 
   async function onSubmit(e) {
     e && e.preventDefault();
@@ -33,6 +34,28 @@ export default function PopularTrails() {
       }
 
       setTrails((data && data.trails) || data || []);
+      setShowAllWithCounts(false);
+    } catch (err) {
+      setError(String(err));
+      setTrails([]);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function fetchAllWithCounts() {
+    setError(null);
+    setLoading(true);
+    setShowAllWithCounts(true);
+    try {
+      const res = await fetch('/api/trails/all-with-hike-counts');
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || 'Failed to load trails');
+        setTrails([]);
+        return;
+      }
+      setTrails(data.trails || []);
     } catch (err) {
       setError(String(err));
       setTrails([]);
@@ -68,11 +91,21 @@ export default function PopularTrails() {
         </button>
       </form>
 
+      <button
+        onClick={fetchAllWithCounts}
+        disabled={loading}
+        className="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700 disabled:bg-gray-400 mb-6"
+      >
+        {loading ? "Loading..." : "Show All Trails with Hike Counts"}
+      </button>
+
       {error && <div className="text-red-600 mb-4">{error}</div>}
 
       {trails.length > 0 && (
         <div>
-          <h3 className="text-lg font-semibold mb-3">Results ({trails.length} trails)</h3>
+          <h3 className="text-lg font-semibold mb-3">
+            {showAllWithCounts ? `All Trails (with Hike Counts)` : `Results (${trails.length} trails)`}
+          </h3>
           <table className="w-full border-collapse border border-gray-300">
             <thead className="bg-gray-100">
               <tr>

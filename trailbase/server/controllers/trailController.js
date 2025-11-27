@@ -31,6 +31,17 @@ async function getPopularTrails(req, res) {
   }
 }
 
+// Return all trails with their hike counts
+async function getAllTrailsWithCounts(req, res) {
+  try {
+    const rows = await trailService.getAllTrailsWithHikeCounts();
+    res.json({ success: true, trails: rows });
+  } catch (err) {
+    console.error('Error fetching trails with counts:', err);
+    res.status(500).json({ success: false, error: 'Server error' });
+  }
+}
+
 // Return all trails
 async function getAllTrails(req, res) {
   try {
@@ -58,5 +69,6 @@ module.exports = {
   searchTrails,
   getPopularTrails,
   getAllTrails,
-  getCompletionists
+  getCompletionists,
+  getAllTrailsWithCounts
 };
