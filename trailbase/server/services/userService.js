@@ -105,6 +105,7 @@ async function getPowerUsers(minPosts) {
   return await withOracleDB(async (connection) => {
     let result;
 
+    // EXTRA FEATURE - minimum post count. 
     if (minPosts && Number(minPosts) > 0) {
       // If caller provided a minimum post count, use a simple HAVING filter
       result = await connection.execute(
@@ -115,13 +116,14 @@ async function getPowerUsers(minPosts) {
         FROM Users U
         LEFT JOIN PostForHike pfh ON U.email = pfh.email
         GROUP BY U.email, U.username
-        HAVING COUNT(pfh.postID) > :minPosts
+        HAVING COUNT(pfh.postID) >= :minPosts
         ORDER BY "postCount" DESC
         `,
         { minPosts: Number(minPosts) },
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
       );
     } else {
+      // ACTUAL FEATURE: nested query. 
       // Default: users with above-average number of posts (based on PostForHike)
       result = await connection.execute(
         `
