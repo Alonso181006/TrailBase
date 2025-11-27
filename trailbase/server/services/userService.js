@@ -154,15 +154,6 @@ async function getPowerUsers(minPosts) {
   });
 }
 
-module.exports = {
-  authUser,
-  getUser,
-  createUser,
-  updateUser,
-  getPowerUsers,
-  getAllUsersWithPostCounts,
-};
-
 // Return all users
 async function getAllUsers() {
   return await withOracleDB(async (connection) => {
@@ -175,4 +166,12 @@ async function getAllUsers() {
   });
 }
 
-module.exports.getAllUsers = getAllUsers;
+module.exports = {
+  authUser,
+  getUser,
+  createUser,
+  updateUser,
+  getPowerUsers,
+  getAllUsersWithPostCounts,
+  getAllUsers,
+};
