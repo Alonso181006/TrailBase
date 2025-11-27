@@ -13,50 +13,48 @@ async function searchTrails(req, res) {
     const results = await trailService.searchTrails(filters);
     res.json(results);
   } catch (err) {
-    console.error("Error searching trails:", err);
-    res.status(500).json({ error: "Internal server error" });
+    console.error("error searching trails:", err);
+    res.status(500).json({ error: "server error" });
   }
 }
 
-// HAVING QUERY ----------------------------------------
+// HAVING Query, get popular trails by minimum hike count
 async function getPopularTrails(req, res) {
   try {
     const { minCount } = req.body ?? {};
 
-    // Validate input
     const min = Number(minCount);
     if (Number.isNaN(min) || min < 0) {
-      return res.status(400).json({ success: false, error: 'minCount must be a non-negative number' });
+      return res.status(400).json({ success: false, error: 'mincount must be non-negative' });
     }
 
     const trails = await trailService.getPopularTrails(min);
-    // Always return an array for 'trails' and set success true
     res.json({ success: true, trails: Array.isArray(trails) ? trails : [] });
   } catch (err) {
-    console.error("Error fetching popular trails:", err);
-    res.status(500).json({ success: false, error: "Server error" });
+    console.error("error fetching popular trails:", err);
+    res.status(500).json({ success: false, error: "server error" });
   }
 }
 
-// Return all trails with their hike counts
+// get all trails with hike counts
 async function getAllTrailsWithCounts(req, res) {
   try {
     const rows = await trailService.getAllTrailsWithHikeCounts();
     res.json({ success: true, trails: rows });
   } catch (err) {
-    console.error('Error fetching trails with counts:', err);
-    res.status(500).json({ success: false, error: 'Server error' });
+    console.error('error fetching trails with counts:', err);
+    res.status(500).json({ success: false, error: 'server error' });
   }
 }
 
-// Return all trails
+// get all trails
 async function getAllTrails(req, res) {
   try {
     const trails = await trailService.getAllTrails();
     res.json({ success: true, trails });
   } catch (err) {
-    console.error('Error fetching all trails:', err);
-    res.status(500).json({ success: false, error: 'Server error' });
+    console.error('error fetching all trails:', err);
+    res.status(500).json({ success: false, error: 'server error' });
   }
 }
 
