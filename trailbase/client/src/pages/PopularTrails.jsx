@@ -26,14 +26,17 @@ export default function PopularTrails() {
       });
 
       const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Request failed");
+      if (!res.ok || !data.success) {
+        console.error('popular POST failed', data);
+        setError((data && data.error) || "Request failed");
         setTrails([]);
         setLoading(false);
         return;
       }
 
-      setTrails((data && data.trails) || data || []);
+      const rows = Array.isArray(data.trails) ? data.trails : [];
+      console.debug('popular POST returned rows:', rows.length);
+      setTrails(rows);
       setShowAllWithCounts(false);
     } catch (err) {
       setError(String(err));
@@ -51,11 +54,15 @@ export default function PopularTrails() {
       const res = await fetch('/api/trails/all-with-hike-counts');
       const data = await res.json();
       if (!res.ok) {
+        console.error('GET all-with-hike-counts failed', data);
         setError(data.error || 'Failed to load trails');
         setTrails([]);
         return;
       }
-      setTrails(data.trails || []);
+      // ensure an array
+      const rows = Array.isArray(data.trails) ? data.trails : [];
+      console.debug('fetched trails with counts:', rows.length);
+      setTrails(rows);
     } catch (err) {
       setError(String(err));
       setTrails([]);
@@ -134,7 +141,9 @@ export default function PopularTrails() {
       )}
 
       {trails.length === 0 && !error && !loading && (
-        <p className="text-gray-500">Enter a minimum count and click the button to see results.</p>
+        <p className="text-gray-500">
+          {showAllWithCounts ? 'No trails found.' : 'Enter a minimum count and click the button to see results.'}
+        </p>
       )}
     </div>
   );

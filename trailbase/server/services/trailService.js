@@ -75,22 +75,26 @@ async function getPopularTrails(minCount) {
                t.location AS "location",
                COUNT(h.hikeID) AS "hikeCount"
         FROM Trail t
-        LEFT JOIN Hike h ON t.trailID = h.trailID
+        LEFT JOIN Hike h ON t.name = h.name AND t.location = h.location
         GROUP BY t.name, t.location
-        HAVING COUNT(h.hikeID) >= :minCount
-        ORDER BY hikeCount DESC
+        HAVING COUNT(h.hikeID) >= :min
+        ORDER BY "hikeCount" DESC
       `;
+
+      console.debug('getPopularTrails SQL:', sql);
+      console.debug('getPopularTrails params:', { min });
 
       const result = await connection.execute(
         sql,
-        { minCount: min },
+        { min: min },
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
       );
 
+      console.debug('getPopularTrails result rows:', result.rows);
       return result.rows || [];
   }).catch((err) => {
     console.error("getPopularTrails ERROR:", err);
-    return [];
+    throw err;
   });
 }
 
@@ -125,7 +129,7 @@ async function getAllTrailsWithHikeCounts() {
              t.location AS "location",
              COUNT(h.hikeID) AS "hikeCount"
       FROM Trail t
-      LEFT JOIN Hike h ON t.trailID = h.trailID
+      LEFT JOIN Hike h ON t.name = h.name AND t.location = h.location
       GROUP BY t.name, t.location
       ORDER BY t.name
     `;

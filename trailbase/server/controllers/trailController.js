@@ -21,10 +21,19 @@ async function searchTrails(req, res) {
 // HAVING QUERY ----------------------------------------
 async function getPopularTrails(req, res) {
   try {
-    const { minCount } = req.body;
+    const { minCount } = req.body ?? {};
+    console.debug('getPopularTrails called with body:', req.body);
 
-    const trails = await trailService.getPopularTrails(minCount);
-    res.json({ success: true, trails });
+    // Validate input
+    const min = Number(minCount);
+    if (Number.isNaN(min) || min < 0) {
+      return res.status(400).json({ success: false, error: 'minCount must be a non-negative number' });
+    }
+
+    const trails = await trailService.getPopularTrails(min);
+    console.debug(`getPopularTrails: minCount=${min} -> ${Array.isArray(trails) ? trails.length : 0} rows`);
+    // Always return an array for 'trails' and set success true
+    res.json({ success: true, trails: Array.isArray(trails) ? trails : [] });
   } catch (err) {
     console.error("Error fetching popular trails:", err);
     res.status(500).json({ success: false, error: "Server error" });
@@ -35,6 +44,7 @@ async function getPopularTrails(req, res) {
 async function getAllTrailsWithCounts(req, res) {
   try {
     const rows = await trailService.getAllTrailsWithHikeCounts();
+    console.debug(`getAllTrailsWithCounts: returning ${Array.isArray(rows) ? rows.length : 0} rows`);
     res.json({ success: true, trails: rows });
   } catch (err) {
     console.error('Error fetching trails with counts:', err);
