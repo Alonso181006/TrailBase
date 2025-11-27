@@ -11,5 +11,9 @@ router.post("/popular", trailController.getPopularTrails);
 // list all trails
 router.get("/all", trailController.getAllTrails);
 
+// list of all users who have completed all trails
+router.get("/completionists", trailController.getCompletionists);
+
+
 module.exports = router;
 

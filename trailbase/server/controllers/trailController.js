@@ -42,9 +42,21 @@ async function getAllTrails(req, res) {
   }
 }
 
-// EXPORT BOTH FUNCTIONS
+// DIVISION QUERY ----------------------------------------
+async function getCompletionists(req, res) {
+    try {
+      const rows = await trailService.getCompletionists();
+      res.json({ rows: rows });
+    } catch (err) {
+      console.error("Get completionsist error:", err);
+      res.status(500).json({ error: "Failed to fetch completionsists" });
+    }
+}
+
+// EXPORT FUNCTIONS
 module.exports = {
   searchTrails,
   getPopularTrails,
   getAllTrails,
+  getCompletionists
 };

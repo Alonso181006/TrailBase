@@ -144,6 +144,7 @@ export default function InsertPost({ userData }) {
                     </tr>
                 </thead>
 
+
                 <tbody>
                     {leaderboard.map((row, idx) => (
                         <tr key={idx} className="hover:bg-gray-50">
@@ -153,6 +154,10 @@ export default function InsertPost({ userData }) {
                     ))}
                 </tbody>
             </table>
+
+            <button className="bg-blue-600 text-white px-3 py-1 rounded" onClick={loadLeaderBoard}>
+                Refresh Leaderboard
+            </button>
 
             <h2 className="text-xl mb-4">Create New Post</h2>
             <form onSubmit={onSubmit} className="space-y-3">

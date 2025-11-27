@@ -91,11 +91,6 @@ async function getPopularTrails(minCount) {
   });
 }
 
-module.exports = {
-  searchTrails,
-  getPopularTrails,
-};
-
 // Retrieve all trails (simple select) - used by frontend to list everything
 async function getAllTrails() {
   return await withOracleDB(async (connection) => {
@@ -119,5 +114,33 @@ async function getAllTrails() {
   });
 }
 
+// Retrive all completionists (division query)
+async function getCompletionists() {
+    return await withOracleDB(async (connection) => {
+        const result = await connection.execute(
+            `SELECT u.email, u.name, u.username
+             FROM Users u
+             WHERE NOT EXISTS (
+                 SELECT st.name, st.location
+                 FROM ScenicTrail st
+                 MINUS
+                 SELECT h.name, h.location
+                 FROM Hike h
+                 JOIN PostForHike pfh ON h.hikeID = pfh.hikeID
+                 WHERE pfh.email = u.email
+             )`
+        );
+        return result.rows;
+    }).catch((err) => {
+        console.error("Oracle select error:", err);
+        throw err;
+    });
+}
+
 // expose it
-module.exports.getAllTrails = getAllTrails;
+module.exports = {
+    searchTrails,
+    getPopularTrails,
+    getAllTrails, 
+    getCompletionists
+  };

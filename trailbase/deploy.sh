@@ -45,6 +45,9 @@ tell application "Terminal"
 end tell
 EOF
 
+echo ""
+read -p "Remote server starting... press Enter AFTER it finishes initial setup to continue."
+
 # === 5. Run application locally ===
 echo ""
 echo "Setting up SSH tunnel (macOS)..."

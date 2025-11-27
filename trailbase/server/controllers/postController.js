@@ -111,8 +111,8 @@ async function getLeaderboard(req, res) {
       const rows = await postService.getLeaderboard();
       res.json({ rows: rows });
     } catch (err) {
-      console.error("Get albums error:", err);
-      res.status(500).json({ error: "Failed to fetch albums" });
+      console.error("Get leaderboard error:", err);
+      res.status(500).json({ error: "Failed to fetch leaderboard" });
     }
 }
 
