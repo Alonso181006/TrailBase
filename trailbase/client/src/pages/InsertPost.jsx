@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import Notification from "../components/Notification";
 
 export default function InsertPost({ userData }) {
     const [postID, setPostID] = useState("");
@@ -9,8 +10,7 @@ export default function InsertPost({ userData }) {
     const [hikeID, setHikeID] = useState("")
     const [albums, setAlbums] = useState([]);
     const [leaderboard, setLeaderboard] = useState([]);
-    const [error, setError] = useState(null);
-    const [success, setSuccess] = useState(null);
+    const [notification, setNotification] = useState({ message: "", type: "" });
 
     async function loadAlbums() {
         try {
@@ -47,15 +47,15 @@ export default function InsertPost({ userData }) {
 
     async function onSubmit(e) {
         e && e.preventDefault();
-        setError(null);
+        setNotification({ message: "", type: "" });
 
         if (!userData) {
-            setError("Log in required to Post!");
+            setNotification({ message: "Log in required to post!", type: "error" });
             return;
         }
 
         if (!postID || !photoAlbumID || !hikeID) {
-            setError("PostID, PhotoAlbumID, and hikeID are all required");
+            setNotification({ message: "PostID, PhotoAlbumID, and hikeID are all required", type: "error" });
             return;
         }
 
@@ -69,12 +69,13 @@ export default function InsertPost({ userData }) {
             });
             const data = await res.json()
             if (!res.ok) {
-                setError(data.error || "Request failed");
+                setNotification({ message: data.error || "Request failed", type: "error" });
                 return;
             }
 
         } catch (err) {
-            setError(String(err));
+            setNotification({ message: String(err), type: "error" });
+            return;
         }
 
         try {
@@ -88,11 +89,12 @@ export default function InsertPost({ userData }) {
             });
             const data = await res.json()
             if (!res.ok) {
-                setError(data.error || "Request failed");
+                setNotification({ message: data.error || "Request failed", type: "error" });
                 return;
             }
         } catch (err) {
-            setError(String(err));
+            setNotification({ message: String(err), type: "error" });
+            return;
         }
 
         try {
@@ -112,28 +114,35 @@ export default function InsertPost({ userData }) {
             const data = await res.json();
             if (!res.ok) {
                 const msg = data?.error || "";
-
                 if (msg.includes("ORA-00001")) {
-                    setError("PostID already exists. Choose another PostID.");
+                    setNotification({ message: "PostID already exists. Choose another PostID.", type: "error" });
                 } else {
-                    setError("Unexpected error: " + msg || "Request failed");
+                    setNotification({ message: "Error: " + msg, type: "error" });
                 }
                 return;
             }
             // Insert succeeded
-            setSuccess("Post created successfully!");
+            setNotification({ message: "Post created successfully!", type: "success" });
             setPostID("");
             setPostTitle("");
             setPostContent("");
             setVisibility("public");
             setPhotoAlbumID("");
+            setHikeID("");
+            loadLeaderBoard(); // Refresh leaderboard to show updated counts
         } catch (err) {
-            setError(String(err));
+            setNotification({ message: String(err), type: "error" });
         }
     }
 
     return (
         <div className="p-6">
+            <Notification 
+                message={notification.message}
+                type={notification.type}
+                onClose={() => setNotification({ message: "", type: "" })}
+            />
+            
             <h2 className="text-xl font-semibold mb-3">All-time Posters</h2>
 
             <table className="table-auto border text-sm w-full">
@@ -202,32 +211,6 @@ export default function InsertPost({ userData }) {
                     <button type="submit" className="bg-blue-600 text-white px-3 py-1 rounded">Submit</button>
                 </div>
             </form>
-
-            {error && <div className="text-red-600 mt-3">{error}</div>}
-            {success && <div className="text-green-600 mt-3">{success}</div>}
-
-            <h2 className="text-lg font-semibold mb-2">Available Photo Albums</h2>
-
-            <table className="table-auto border text-sm w-full">
-                <thead>
-                    <tr className="bg-gray-200">
-                        <th className="border px-2 py-1">Album ID</th>
-                        <th className="border px-2 py-1">Title</th>
-                        <th className="border px-2 py-1">Description</th>
-                        <th className="border px-2 py-1">Created At</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {albums.map((a) => (
-                        <tr key={a.PHOTOALBUMID}>
-                            <td className="border px-2 py-1">{a.PHOTOALBUMID || a[0]}</td>
-                            <td className="border px-2 py-1">{a.TITLE || a[1]}</td>
-                            <td className="border px-2 py-1">{a.DESCRIPTION || a[2]}</td>
-                            <td className="border px-2 py-1">{a.TIMESTAMP || a[3]}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
 
             {albums.length === 0 && (
                 <div className="text-gray-600 mt-3">No PhotoAlbums found.</div>
