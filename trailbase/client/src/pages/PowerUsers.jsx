@@ -2,20 +2,24 @@
 import React, { useState } from "react";
 
 export default function PowerUsers() {
+  // state management
   const [users, setUsers] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [minPosts, setMinPosts] = useState("");
-  const [mode, setMode] = useState("aboveAvg"); // "aboveAvg" or "minPosts"
+  const [mode, setMode] = useState("aboveAvg");
   const [showAllWithCounts, setShowAllWithCounts] = useState(false);
 
+    // search for power users based on selected mode
     async function onSubmit(e) {
-      e && e.preventDefault();
+      e?.preventDefault();
       setError(null);
       setLoading(true);
       setShowAllWithCounts(false);
 
       try {
+        // build request body based on mode user chooses
+        // one is required and the other is just optional but useful. 
         const body = mode === "minPosts" && minPosts !== ""
           ? { minPosts: Number(minPosts) }
           : {};
@@ -33,7 +37,7 @@ export default function PowerUsers() {
           return;
         }
 
-        setUsers((data && data.users) || data || []);
+        setUsers(data.users || []);
       } catch (err) {
         setError(String(err));
         setUsers([]);
@@ -67,40 +71,42 @@ export default function PowerUsers() {
       <div className="p-6">
         <h2 className="text-2xl font-bold mb-4">Power Users</h2>
         <p className="text-gray-600 mb-4">
-          <b>Nested aggregation:</b> Find users who have created an <b>above-average</b> number of posts.<br/>
-          You can also set a custom minimum post count, or view all users with their post counts.
+          Find users above average post count or set a custom minimum
         </p>
 
-        <form onSubmit={onSubmit} className="mb-4 flex flex-col sm:flex-row items-center gap-4">
-          <div className="flex items-center gap-2">
-            <input
-              type="radio"
-              id="aboveAvg"
-              name="mode"
-              value="aboveAvg"
-              checked={mode === "aboveAvg"}
-              onChange={() => setMode("aboveAvg")}
-            />
-            <label htmlFor="aboveAvg">Above-average post count</label>
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="radio"
-              id="minPosts"
-              name="mode"
-              value="minPosts"
-              checked={mode === "minPosts"}
-              onChange={() => setMode("minPosts")}
-            />
-            <label htmlFor="minPosts">Minimum post count:</label>
-            <input
-              type="number"
-              min="1"
-              className="border rounded px-2 py-1 w-20"
-              value={minPosts}
-              onChange={e => setMinPosts(e.target.value)}
-              disabled={mode !== "minPosts"}
-            />
+        <form onSubmit={onSubmit} className="mb-4 space-y-3">
+          {/* search mode selection */}
+          <div className="flex gap-6">
+            <div className="flex items-center gap-2">
+              <input
+                type="radio"
+                id="aboveAvg"
+                name="mode"
+                value="aboveAvg"
+                checked={mode === "aboveAvg"}
+                onChange={() => setMode("aboveAvg")}
+              />
+              <label htmlFor="aboveAvg">above average</label>
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="radio"
+                id="minPosts"
+                name="mode"
+                value="minPosts"
+                checked={mode === "minPosts"}
+                onChange={() => setMode("minPosts")}
+              />
+              <label htmlFor="minPosts">minimum:</label>
+              <input
+                type="number"
+                min="1"
+                className="border rounded px-2 py-1 w-20"
+                value={minPosts}
+                onChange={e => setMinPosts(e.target.value)}
+                disabled={mode !== "minPosts"}
+              />
+            </div>
           </div>
           <button
             type="submit"
@@ -124,19 +130,18 @@ export default function PowerUsers() {
         {users.length > 0 && (
           <div>
             <h3 className="text-lg font-semibold mb-3">
-              {showAllWithCounts
-                ? `All Users (with Post Counts)`
-                : `Results (${users.length} user${users.length !== 1 ? "s" : ""})`}
+              {showAllWithCounts ? "All Users" : `Results (${users.length})`}
             </h3>
             <table className="w-full border-collapse border border-gray-300">
               <thead className="bg-gray-100">
                 <tr>
                   <th className="border border-gray-300 px-3 py-2 text-left">Email</th>
                   <th className="border border-gray-300 px-3 py-2 text-left">Username</th>
-                  <th className="border border-gray-300 px-3 py-2 text-center">Post Count</th>
+                  <th className="border border-gray-300 px-3 py-2 text-center">Posts</th>
                 </tr>
               </thead>
               <tbody>
+                {/* display each user */}
                 {users.map((user, i) => (
                   <tr key={i} className="hover:bg-gray-50">
                     <td className="border border-gray-300 px-3 py-2">
@@ -156,7 +161,7 @@ export default function PowerUsers() {
         )}
 
         {users.length === 0 && !error && !loading && (
-          <p className="text-gray-500">Click a button to display results.</p>
+          <p className="text-gray-500">click a button to see results</p>
         )}
       </div>
     );
