@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from "react";
 
-export default function InsertPost() {
+export default function InsertPost({ userData }) {
     const [postID, setPostID] = useState("");
     const [postTitle, setPostTitle] = useState("");
     const [postContent, setPostContent] = useState("");
     const [visibility, setVisibility] = useState("public");
     const [photoAlbumID, setPhotoAlbumID] = useState("");
+    const [hikeID, setHikeID] = useState("")
     const [albums, setAlbums] = useState([]);
+    const [leaderboard, setLeaderboard] = useState([]);
     const [error, setError] = useState(null);
     const [success, setSuccess] = useState(null);
 
@@ -24,15 +26,36 @@ export default function InsertPost() {
         }
     }
 
+    async function loadLeaderBoard() {
+        try {
+            const res = await fetch("/api/post/get-leaderboard");
+            const data = await res.json();
+            if (!res.ok) {
+                console.error("Leaderboard fetch failed");
+                return;
+            }
+            setLeaderboard(data.rows);
+        } catch (err) {
+            console.error("Leaderboard load error:", err);
+        }
+    }
+
     useEffect(() => {
         loadAlbums();
-      }, []);
+        loadLeaderBoard();
+    }, []);
 
     async function onSubmit(e) {
         e && e.preventDefault();
         setError(null);
-        if (!postID || !photoAlbumID) {
-            setError("PostID and PhotoAlbumID required");
+
+        if (!userData) {
+            setError("Log in required to Post!");
+            return;
+        }
+
+        if (!postID || !photoAlbumID || !hikeID) {
+            setError("PostID, PhotoAlbumID, and hikeID are all required");
             return;
         }
 
@@ -55,6 +78,24 @@ export default function InsertPost() {
         }
 
         try {
+            const res = await fetch("/api/post/check-hike-avail", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    email: userData.email,
+                    hikeID: Number(hikeID)
+                }),
+            });
+            const data = await res.json()
+            if (!res.ok) {
+                setError(data.error || "Request failed");
+                return;
+            }
+        } catch (err) {
+            setError(String(err));
+        }
+
+        try {
             const res = await fetch("/api/post/insert-post", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -63,7 +104,9 @@ export default function InsertPost() {
                     postTitle: postTitle,
                     postContent: postContent,
                     visibility: visibility,
-                    photoAlbumID: Number(photoAlbumID)
+                    photoAlbumID: Number(photoAlbumID),
+                    email: userData.email,
+                    hikeID: Number(hikeID)
                 }),
             });
             const data = await res.json();
@@ -91,6 +134,26 @@ export default function InsertPost() {
 
     return (
         <div className="p-6">
+            <h2 className="text-xl font-semibold mb-3">All-time Posters</h2>
+
+            <table className="table-auto border text-sm w-full">
+                <thead>
+                    <tr className="bg-gray-200">
+                        <th className="border px-3 py-2 text-left">User</th>
+                        <th className="border px-3 py-2 text-left">Count</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {leaderboard.map((row, idx) => (
+                        <tr key={idx} className="hover:bg-gray-50">
+                            <td className="border px-3 py-2">{row.USERNAME || row[0]}</td>
+                            <td className="border px-3 py-2">{row.POST_COUNT || row[1]}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+
             <h2 className="text-xl mb-4">Create New Post</h2>
             <form onSubmit={onSubmit} className="space-y-3">
                 <div>
@@ -123,6 +186,11 @@ export default function InsertPost() {
                 <div>
                     <label className="block text-sm">PhotoAlbumID</label>
                     <input value={photoAlbumID} onChange={(e) => setPhotoAlbumID(e.target.value)} type="number" step="1" className="border p-1 w-full" />
+                </div>
+
+                <div>
+                    <label className="block text-sm">HikeID</label>
+                    <input value={hikeID} onChange={(e) => setHikeID(e.target.value)} type="number" step="1" className="border p-1 w-full" />
                 </div>
 
                 <div>
