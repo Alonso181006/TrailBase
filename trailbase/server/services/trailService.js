@@ -81,16 +81,12 @@ async function getPopularTrails(minCount) {
         ORDER BY "hikeCount" DESC
       `;
 
-      console.debug('getPopularTrails SQL:', sql);
-      console.debug('getPopularTrails params:', { min });
-
       const result = await connection.execute(
         sql,
         { min: min },
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
       );
 
-      console.debug('getPopularTrails result rows:', result.rows);
       return result.rows || [];
   }).catch((err) => {
     console.error("getPopularTrails ERROR:", err);

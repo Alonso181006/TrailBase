@@ -22,7 +22,6 @@ async function searchTrails(req, res) {
 async function getPopularTrails(req, res) {
   try {
     const { minCount } = req.body ?? {};
-    console.debug('getPopularTrails called with body:', req.body);
 
     // Validate input
     const min = Number(minCount);
@@ -31,7 +30,6 @@ async function getPopularTrails(req, res) {
     }
 
     const trails = await trailService.getPopularTrails(min);
-    console.debug(`getPopularTrails: minCount=${min} -> ${Array.isArray(trails) ? trails.length : 0} rows`);
     // Always return an array for 'trails' and set success true
     res.json({ success: true, trails: Array.isArray(trails) ? trails : [] });
   } catch (err) {
@@ -44,7 +42,6 @@ async function getPopularTrails(req, res) {
 async function getAllTrailsWithCounts(req, res) {
   try {
     const rows = await trailService.getAllTrailsWithHikeCounts();
-    console.debug(`getAllTrailsWithCounts: returning ${Array.isArray(rows) ? rows.length : 0} rows`);
     res.json({ success: true, trails: rows });
   } catch (err) {
     console.error('Error fetching trails with counts:', err);
