@@ -21,13 +21,31 @@ async function searchTrails(req, res) {
 // HAVING QUERY ----------------------------------------
 async function getPopularTrails(req, res) {
   try {
-    const { minCount } = req.body;
+    const { minCount } = req.body ?? {};
 
-    const trails = await trailService.getPopularTrails(minCount);
-    res.json({ success: true, trails });
+    // Validate input
+    const min = Number(minCount);
+    if (Number.isNaN(min) || min < 0) {
+      return res.status(400).json({ success: false, error: 'minCount must be a non-negative number' });
+    }
+
+    const trails = await trailService.getPopularTrails(min);
+    // Always return an array for 'trails' and set success true
+    res.json({ success: true, trails: Array.isArray(trails) ? trails : [] });
   } catch (err) {
     console.error("Error fetching popular trails:", err);
     res.status(500).json({ success: false, error: "Server error" });
+  }
+}
+
+// Return all trails with their hike counts
+async function getAllTrailsWithCounts(req, res) {
+  try {
+    const rows = await trailService.getAllTrailsWithHikeCounts();
+    res.json({ success: true, trails: rows });
+  } catch (err) {
+    console.error('Error fetching trails with counts:', err);
+    res.status(500).json({ success: false, error: 'Server error' });
   }
 }
 
@@ -58,5 +76,6 @@ module.exports = {
   searchTrails,
   getPopularTrails,
   getAllTrails,
-  getCompletionists
+  getCompletionists,
+  getAllTrailsWithCounts
 };
