@@ -1,3 +1,13 @@
+// Get all users with their post counts
+async function getAllUsersWithPostCounts(req, res) {
+  try {
+    const users = await userService.getAllUsersWithPostCounts();
+    res.json({ success: true, users });
+  } catch (err) {
+    console.error('Error fetching all users with post counts:', err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+}
 const userService = require("../services/userService");
 
 async function authUser(req, res) {
@@ -48,7 +58,8 @@ async function updateUser(req, res) {
 
 async function getPowerUsers(req, res) {
   try {
-    const users = await userService.getPowerUsers();
+    const { minPosts } = req.body || {};
+    const users = await userService.getPowerUsers(minPosts);
     res.json({ success: true, users });
   } catch (err) {
     console.error(err);
@@ -74,4 +85,5 @@ module.exports = {
   updateUser,
   getPowerUsers,
   getAllUsers,
+  getAllUsersWithPostCounts,
 };

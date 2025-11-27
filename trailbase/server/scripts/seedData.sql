@@ -35,34 +35,39 @@ INSERT INTO Trail VALUES ('Stawamus Chief', 'Squamish', 104, 12.0, 800);
 INSERT INTO Trail VALUES ('Grouse Grind', 'Grouse Mountain', 105, 15.0, 1000);
 
 INSERT INTO HikeTime VALUES (TIMESTAMP '2025-01-05 08:00:00', TIMESTAMP '2025-01-05 10:00:00', 2.0);
+INSERT INTO HikeTime VALUES (TIMESTAMP '2025-01-15 08:30:00', TIMESTAMP '2025-01-15 10:15:00', 1.75);
 INSERT INTO HikeTime VALUES (TIMESTAMP '2025-03-10 09:00:00', TIMESTAMP '2025-03-10 12:30:00', 3.5);
 INSERT INTO HikeTime VALUES (TIMESTAMP '2025-05-02 07:30:00', TIMESTAMP '2025-05-02 10:00:00', 2.5);
 INSERT INTO HikeTime VALUES (TIMESTAMP '2025-07-14 06:00:00', TIMESTAMP '2025-07-14 11:00:00', 5.0);
 INSERT INTO HikeTime VALUES (TIMESTAMP '2025-09-01 08:15:00', TIMESTAMP '2025-09-01 12:15:00', 4.0);
 
 INSERT INTO Hike VALUES (1, TIMESTAMP '2025-01-05 08:00:00', TIMESTAMP '2025-01-05 10:00:00', 5.0, 200, 1, 'Johnston Canyon', 'Banff');
-INSERT INTO Hike VALUES (2, TIMESTAMP '2025-03-10 09:00:00', TIMESTAMP '2025-03-10 12:30:00', 8.5, 400, 2, 'Sea to Sky', 'Whistler');
-INSERT INTO Hike VALUES (3, TIMESTAMP '2025-05-02 07:30:00', TIMESTAMP '2025-05-02 10:00:00', 3.5, 100, 3, 'Twin Falls', 'Lynn Canyon');
-INSERT INTO Hike VALUES (4, TIMESTAMP '2025-07-14 06:00:00', TIMESTAMP '2025-07-14 11:00:00', 12.0, 800, 4, 'Stawamus Chief', 'Squamish');
-INSERT INTO Hike VALUES (5, TIMESTAMP '2025-09-01 08:15:00', TIMESTAMP '2025-09-01 12:15:00', 15.0, 1000, 5, 'Grouse Grind', 'Grouse Mountain');
+INSERT INTO Hike VALUES (2, TIMESTAMP '2025-01-15 08:30:00', TIMESTAMP '2025-01-15 10:15:00', 5.2, 210, 1, 'Johnston Canyon', 'Banff');
+INSERT INTO Hike VALUES (3, TIMESTAMP '2025-03-10 09:00:00', TIMESTAMP '2025-03-10 12:30:00', 8.5, 400, 2, 'Sea to Sky', 'Whistler');
+INSERT INTO Hike VALUES (4, TIMESTAMP '2025-05-02 07:30:00', TIMESTAMP '2025-05-02 10:00:00', 3.5, 100, 3, 'Twin Falls', 'Lynn Canyon');
+INSERT INTO Hike VALUES (5, TIMESTAMP '2025-07-14 06:00:00', TIMESTAMP '2025-07-14 11:00:00', 12.0, 800, 4, 'Stawamus Chief', 'Squamish');
+INSERT INTO Hike VALUES (6, TIMESTAMP '2025-09-01 08:15:00', TIMESTAMP '2025-09-01 12:15:00', 15.0, 1000, 5, 'Grouse Grind', 'Grouse Mountain');
 
 INSERT INTO PhotoAlbums VALUES (1, 'Winter Hikes', 'Snowy adventures in Banff', TIMESTAMP '2025-01-05 10:30:00');
-INSERT INTO PhotoAlbums VALUES (2, 'Spring Trails', 'Whistler in bloom', TIMESTAMP '2025-03-10 13:00:00');
-INSERT INTO PhotoAlbums VALUES (3, 'Lynn Canyon Memories', 'Sunny hike with friends', TIMESTAMP '2025-05-02 11:00:00');
-INSERT INTO PhotoAlbums VALUES (4, 'Squamish Summit', 'Challenging but worth it!', TIMESTAMP '2025-07-14 12:00:00');
-INSERT INTO PhotoAlbums VALUES (5, 'Grouse Grind Grindset', 'Conquered the beast', TIMESTAMP '2025-09-01 13:00:00');
+INSERT INTO PhotoAlbums VALUES (2, 'More Winter Hikes', 'Second hike in Banff', TIMESTAMP '2025-01-15 11:00:00');
+INSERT INTO PhotoAlbums VALUES (3, 'Spring Trails', 'Whistler in bloom', TIMESTAMP '2025-03-10 13:00:00');
+INSERT INTO PhotoAlbums VALUES (4, 'Lynn Canyon Memories', 'Sunny hike with friends', TIMESTAMP '2025-05-02 11:00:00');
+INSERT INTO PhotoAlbums VALUES (5, 'Squamish Summit', 'Challenging but worth it!', TIMESTAMP '2025-07-14 12:00:00');
+INSERT INTO PhotoAlbums VALUES (6, 'Grouse Grind Grindset', 'Conquered the beast', TIMESTAMP '2025-09-01 13:00:00');
 
 INSERT INTO Photo VALUES ('photo1.jpg', 'Frozen waterfall', 'Banff', TIMESTAMP '2025-01-05 09:00:00');
+INSERT INTO Photo VALUES ('photo1b.jpg', 'Frozen waterfall close-up', 'Banff', TIMESTAMP '2025-01-15 09:30:00');
 INSERT INTO Photo VALUES ('photo2.jpg', 'Summit view', 'Whistler', TIMESTAMP '2025-03-10 11:30:00');
 INSERT INTO Photo VALUES ('photo3.jpg', 'Bridge crossing', 'Lynn Canyon', TIMESTAMP '2025-05-02 09:00:00');
 INSERT INTO Photo VALUES ('photo4.jpg', 'Mountain panorama', 'Squamish', TIMESTAMP '2025-07-14 10:00:00');
 INSERT INTO Photo VALUES ('photo5.jpg', 'Final stairs', 'Grouse Mountain', TIMESTAMP '2025-09-01 11:30:00');
 
 INSERT INTO Post VALUES (1, 'Banff Hike', 'Amazing frozen waterfalls!', 'public', 1);
-INSERT INTO Post VALUES (2, 'Whistler Views', 'So peaceful this spring.', 'public', 2);
-INSERT INTO Post VALUES (3, 'Canyon Fun', 'Loved the suspension bridge.', 'public', 3);
-INSERT INTO Post VALUES (4, 'Chief Summit', 'My toughest hike yet!', 'private', 4);
-INSERT INTO Post VALUES (5, 'Grind Done!', 'Legs on fire but worth it.', 'public', 5);
+INSERT INTO Post VALUES (2, 'Second Banff Adventure', 'Beautiful winter scenery on hike 2', 'public', 2);
+INSERT INTO Post VALUES (3, 'Whistler Views', 'So peaceful this spring.', 'public', 3);
+INSERT INTO Post VALUES (4, 'Canyon Fun', 'Loved the suspension bridge.', 'public', 4);
+INSERT INTO Post VALUES (5, 'Chief Summit', 'My toughest hike yet!', 'private', 5);
+INSERT INTO Post VALUES (6, 'Grind Done!', 'Legs on fire but worth it.', 'public', 6);
 
 INSERT INTO ScenicTrail VALUES ('Johnston Canyon', 'Banff', 5, 'Winter', 'Frozen waterfalls');
 INSERT INTO ScenicTrail VALUES ('Sea to Sky', 'Whistler', 4, 'Spring', 'Mountain blooms');
@@ -72,15 +77,19 @@ INSERT INTO ScenicTrail VALUES ('Grouse Grind', 'Grouse Mountain', 4, 'Fall', 'C
 
 INSERT INTO Interactions VALUES (1, 1, 'comment', 'Looks amazing!', TIMESTAMP '2025-01-05 11:00:00');
 INSERT INTO Interactions VALUES (1, 2, 'like', NULL, TIMESTAMP '2025-01-05 11:01:00');
-INSERT INTO Interactions VALUES (2, 1, 'love', NULL, TIMESTAMP '2025-03-10 14:00:00');
-INSERT INTO Interactions VALUES (3, 1, 'comment', 'Been there too!', TIMESTAMP '2025-05-02 12:00:00');
-INSERT INTO Interactions VALUES (4, 1, 'celebrate', NULL, TIMESTAMP '2025-07-14 13:00:00');
+INSERT INTO Interactions VALUES (2, 1, 'comment', 'Great second post!', TIMESTAMP '2025-01-15 12:00:00');
+INSERT INTO Interactions VALUES (2, 2, 'love', NULL, TIMESTAMP '2025-01-15 12:05:00');
+INSERT INTO Interactions VALUES (3, 1, 'love', NULL, TIMESTAMP '2025-03-10 14:00:00');
+INSERT INTO Interactions VALUES (4, 1, 'comment', 'Been there too!', TIMESTAMP '2025-05-02 12:00:00');
+INSERT INTO Interactions VALUES (5, 1, 'celebrate', NULL, TIMESTAMP '2025-07-14 13:00:00');
+INSERT INTO Interactions VALUES (6, 1, 'like', NULL, TIMESTAMP '2025-09-01 14:00:00');
 
 INSERT INTO PostForHike VALUES ('dhweya@gmail.com', 1, 1);
-INSERT INTO PostForHike VALUES ('alonso@gmail.com', 2, 2);
-INSERT INTO PostForHike VALUES ('david@gmail.com', 3, 3);
-INSERT INTO PostForHike VALUES ('sarah@gmail.com', 4, 4);
-INSERT INTO PostForHike VALUES ('emma@gmail.com', 5, 5);
+INSERT INTO PostForHike VALUES ('dhweya@gmail.com', 2, 2);
+INSERT INTO PostForHike VALUES ('alonso@gmail.com', 3, 3);
+INSERT INTO PostForHike VALUES ('david@gmail.com', 4, 4);
+INSERT INTO PostForHike VALUES ('sarah@gmail.com', 5, 5);
+INSERT INTO PostForHike VALUES ('emma@gmail.com', 6, 6);
 
 INSERT INTO Interacts VALUES ('alonso@gmail.com', 1);
 INSERT INTO Interacts VALUES ('david@gmail.com', 1);
@@ -89,16 +98,18 @@ INSERT INTO Interacts VALUES ('sarah@gmail.com', 3);
 INSERT INTO Interacts VALUES ('dhweya@gmail.com', 5);
 
 INSERT INTO TrailOfPost VALUES (1, 'Johnston Canyon', 'Banff');
-INSERT INTO TrailOfPost VALUES (2, 'Sea to Sky', 'Whistler');
-INSERT INTO TrailOfPost VALUES (3, 'Twin Falls', 'Lynn Canyon');
-INSERT INTO TrailOfPost VALUES (4, 'Stawamus Chief', 'Squamish');
-INSERT INTO TrailOfPost VALUES (5, 'Grouse Grind', 'Grouse Mountain');
+INSERT INTO TrailOfPost VALUES (2, 'Johnston Canyon', 'Banff');
+INSERT INTO TrailOfPost VALUES (3, 'Sea to Sky', 'Whistler');
+INSERT INTO TrailOfPost VALUES (4, 'Twin Falls', 'Lynn Canyon');
+INSERT INTO TrailOfPost VALUES (5, 'Stawamus Chief', 'Squamish');
+INSERT INTO TrailOfPost VALUES (6, 'Grouse Grind', 'Grouse Mountain');
 
 INSERT INTO PhotoOfAlbum VALUES (1, 'photo1.jpg');
-INSERT INTO PhotoOfAlbum VALUES (2, 'photo2.jpg');
-INSERT INTO PhotoOfAlbum VALUES (3, 'photo3.jpg');
-INSERT INTO PhotoOfAlbum VALUES (4, 'photo4.jpg');
-INSERT INTO PhotoOfAlbum VALUES (5, 'photo5.jpg');
+INSERT INTO PhotoOfAlbum VALUES (2, 'photo1b.jpg');
+INSERT INTO PhotoOfAlbum VALUES (3, 'photo2.jpg');
+INSERT INTO PhotoOfAlbum VALUES (4, 'photo3.jpg');
+INSERT INTO PhotoOfAlbum VALUES (5, 'photo4.jpg');
+INSERT INTO PhotoOfAlbum VALUES (6, 'photo5.jpg');
 
 SELECT * FROM AccountAge;
 SELECT * FROM Users;

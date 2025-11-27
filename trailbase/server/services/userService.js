@@ -1,3 +1,22 @@
+// Get all users with their post counts
+async function getAllUsersWithPostCounts() {
+  return await withOracleDB(async (connection) => {
+    const sql = `
+      SELECT U.email AS "email",
+             U.username AS "username",
+             COUNT(PFH.postID) AS "postCount"
+      FROM Users U
+      LEFT JOIN PostForHike PFH ON U.email = PFH.email
+      GROUP BY U.email, U.username
+      ORDER BY U.username
+    `;
+    const result = await connection.execute(sql, {}, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    return result.rows;
+  }).catch((err) => {
+    console.error('getAllUsersWithPostCounts ERROR:', err);
+    return [];
+  });
+}
 const { withOracleDB } = require("../db/oraclePool");
 const oracledb = require("oracledb");
 
@@ -82,30 +101,53 @@ async function updateUser(newUsername, newName, newPassword, newpfpURL, email) {
 // Find users who have ABOVE-AVERAGE number of posts
 // -------------------------------------------------------------
 
-async function getPowerUsers() {
+async function getPowerUsers(minPosts) {
   return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `
-      SELECT U.email AS "email",
-             U.username AS "username",
-             COUNT(P.postId) AS "postCount"
-      FROM Users U
-      LEFT JOIN Posts P ON U.email = P.userEmail
-      GROUP BY U.email, U.username
-      HAVING COUNT(P.postId) >
-        (
-          SELECT AVG(postCount)
-          FROM (
-            SELECT COUNT(*) AS postCount
-            FROM Posts
-            GROUP BY userEmail
+    let result;
+
+    // EXTRA FEATURE - minimum post count. 
+    if (minPosts && Number(minPosts) > 0) {
+      // If caller provided a minimum post count, use a simple HAVING filter
+      result = await connection.execute(
+        `
+        SELECT U.email AS "email",
+               U.username AS "username",
+               COUNT(pfh.postID) AS "postCount"
+        FROM Users U
+        LEFT JOIN PostForHike pfh ON U.email = pfh.email
+        GROUP BY U.email, U.username
+        HAVING COUNT(pfh.postID) >= :minPosts
+        ORDER BY "postCount" DESC
+        `,
+        { minPosts: Number(minPosts) },
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+    } else {
+      // ACTUAL FEATURE: nested query. 
+      // Default: users with above-average number of posts (based on PostForHike)
+      result = await connection.execute(
+        `
+        SELECT U.email AS "email",
+               U.username AS "username",
+               COUNT(pfh.postID) AS "postCount"
+        FROM Users U
+        LEFT JOIN PostForHike pfh ON U.email = pfh.email
+        GROUP BY U.email, U.username
+        HAVING COUNT(pfh.postID) >
+          (
+            SELECT AVG(cnt)
+            FROM (
+              SELECT COUNT(postID) AS cnt
+              FROM PostForHike
+              GROUP BY email
+            )
           )
-        )
-      ORDER BY "postCount" DESC
-      `,
-      {},
-      { outFormat: oracledb.OUT_FORMAT_OBJECT }
-    );
+        ORDER BY "postCount" DESC
+        `,
+        {},
+        { outFormat: oracledb.OUT_FORMAT_OBJECT }
+      );
+    }
 
     return result.rows;
   }).catch((err) => {
@@ -113,14 +155,6 @@ async function getPowerUsers() {
     return [];
   });
 }
-
-module.exports = {
-  authUser,
-  getUser,
-  createUser,
-  updateUser,
-  getPowerUsers,
-};
 
 // Return all users
 async function getAllUsers() {
@@ -134,4 +168,12 @@ async function getAllUsers() {
   });
 }
 
-module.exports.getAllUsers = getAllUsers;
+module.exports = {
+  authUser,
+  getUser,
+  createUser,
+  updateUser,
+  getPowerUsers,
+  getAllUsersWithPostCounts,
+  getAllUsers,
+};
