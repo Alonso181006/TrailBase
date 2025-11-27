@@ -133,9 +133,9 @@ async function getPowerUsers(minPosts) {
         GROUP BY U.email, U.username
         HAVING COUNT(pfh.postID) >
           (
-            SELECT AVG(postCount)
+            SELECT AVG(cnt)
             FROM (
-              SELECT COUNT(*) AS postCount
+              SELECT COUNT(postID) AS cnt
               FROM PostForHike
               GROUP BY email
             )
