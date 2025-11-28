@@ -10,10 +10,14 @@ async function getAllUsersWithPostCounts() {
       GROUP BY U.email, U.username
       ORDER BY U.username
     `;
-    const result = await connection.execute(sql, {}, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    const result = await connection.execute(
+      sql,
+      {},
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
     return result.rows;
   }).catch((err) => {
-    console.error('getAllUsersWithPostCounts ERROR:', err);
+    console.error("getAllUsersWithPostCounts ERROR:", err);
     return [];
   });
 }
@@ -21,7 +25,6 @@ const { withOracleDB } = require("../db/oraclePool");
 const oracledb = require("oracledb");
 
 const db = require("./dbService");
-
 
 // -----------------------------
 // AUTHENTICATE USER
@@ -44,6 +47,22 @@ async function authUser(login, password) {
 // -----------------------------
 async function createUser(email, username, password) {
   return await withOracleDB(async (connection) => {
+    const checkResult = await connection.execute(
+      `SELECT email, username FROM Users WHERE email = :email OR username = :username`,
+      { email, username },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
+
+    if (checkResult.rows.length > 0) {
+      const found = checkResult.rows[0];
+      if (found.EMAIL === email) {
+        throw new Error("Email is already in use.");
+      }
+      if (found.USERNAME === username) {
+        throw new Error("Username is already taken.");
+      }
+      throw new Error("Account already exists.");
+    }
     await connection.execute(
       `INSERT INTO Users (email, username, passwordHash) VALUES (:email, :username, :password)`,
       [email, username, password],
@@ -59,8 +78,6 @@ async function createUser(email, username, password) {
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
     return result.rows;
-  }).catch(() => {
-    return [];
   });
 }
 
@@ -85,14 +102,29 @@ async function getUser(email) {
 // -----------------------------
 async function updateUser(newUsername, newName, newPassword, newpfpURL, email) {
   return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `UPDATE Users SET username = :newUsername, name = :newName, passwordHash = :newPassword, pfpURL = :newpfpURL WHERE email = :email`,
-      { newUsername, newName, newPassword, newpfpURL, email },
-      { autoCommit: true }
+    const checkResult = await connection.execute(
+      `SELECT username FROM Users WHERE username = :newUsername AND email != :email`,
+      { newUsername, email },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
+
+    if (checkResult.rows.length > 0) {
+      throw new Error("Username is already taken.");
+    }
+
+    let sql = `UPDATE Users SET username = :newUsername, name = :newName, pfpURL = :newpfpURL`;
+    const params = { newUsername, newName, newpfpURL, email };
+
+    if (newPassword && newPassword.trim() !== "") {
+      sql += `, passwordHash = :newPassword`;
+      params.newPassword = newPassword;
+    }
+
+    sql += ` WHERE email = :email`;
+
+    const result = await connection.execute(sql, params, { autoCommit: true });
+
     return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return [];
   });
 }
 
@@ -116,7 +148,7 @@ async function getPowerUsers(minPosts) {
 
     let result;
 
-    // EXTRA FEATURE - minimum post count. 
+    // EXTRA FEATURE - minimum post count.
     if (minPosts && Number(minPosts) > 0) {
       // If caller provided a minimum post count, use a simple HAVING filter
       result = await connection.execute(
@@ -134,7 +166,7 @@ async function getPowerUsers(minPosts) {
         { outFormat: oracledb.OUT_FORMAT_OBJECT }
       );
     } else {
-      // ACTUAL FEATURE: nested query. 
+      // ACTUAL FEATURE: nested query.
       // Default: users with above-average number of posts (based on PostForHike)
       result = await connection.execute(
         `
@@ -171,10 +203,14 @@ async function getPowerUsers(minPosts) {
 async function getAllUsers() {
   return await withOracleDB(async (connection) => {
     const sql = `SELECT email AS "email", username AS "username", name AS "name", joinDate AS "joinDate" FROM Users ORDER BY username`;
-    const result = await connection.execute(sql, {}, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    const result = await connection.execute(
+      sql,
+      {},
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
     return result.rows;
   }).catch((err) => {
-    console.error('getAllUsers ERROR:', err);
+    console.error("getAllUsers ERROR:", err);
     return [];
   });
 }
