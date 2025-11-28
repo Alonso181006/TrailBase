@@ -94,7 +94,12 @@ export default function UsersByTrailPanel() {
               const userData =
                 typeof u === "string"
                   ? { name: u }
-                  : { name: u[0] || u.USERNAME, email: u[1] || u.EMAIL };
+                  : {
+                      name: u[0] || u.USERNAME,
+                      email: u[1] || u.EMAIL,
+                      trail: u[2] || u.NAME,
+                      location: u[3] || u.LOCATION,
+                    };
 
               return (
                 <div
@@ -108,9 +113,16 @@ export default function UsersByTrailPanel() {
                     <p className="text-sm font-semibold text-gray-800">
                       {userData.name}
                     </p>
-                    {userData.email && (
-                      <p className="text-xs text-gray-500">{userData.email}</p>
-                    )}
+                    <p className="text-xs text-gray-400 mb-1">
+                      {userData.email}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      hiked{" "}
+                      <span className="font-medium text-emerald-600">
+                        {userData.trail}
+                      </span>{" "}
+                      in {userData.location}
+                    </p>
                   </div>
                 </div>
               );

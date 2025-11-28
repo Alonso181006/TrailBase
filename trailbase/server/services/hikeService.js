@@ -21,7 +21,7 @@ async function getUsersByTrail(trailName, trailLocation) {
   return await withOracleDB(async (connection) => {
     try {
       const sql = `
-          SELECT DISTINCT u.username, u.email
+          SELECT DISTINCT u.username, u.email, h.name, h.location
           FROM Users u
           JOIN PostForHike pfh ON u.email = pfh.email
           JOIN Hike h ON pfh.hikeID = h.hikeID
