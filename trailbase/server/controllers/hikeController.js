@@ -8,14 +8,18 @@ exports.getUsersByTrail = async (req, res) => {
 
     // validate inputs
     if (!trailName || !trailLocation) {
-      return res.status(400).json({ success: false, error: "Trail name and location required" });
+      return res.status(400).json({ success: false, error: "need trail name and location" });
     }
 
-    const users = await hikeService.getUsersByTrail(trailName, trailLocation);
+    const users = await require("../services/hikeService").getUsersByTrail(trailName, trailLocation);
 
     res.json({ success: true, users });
   } catch (err) {
-    console.error("Error fetching users by trail:", err);
+    console.error("error fetching users by trail:", err);
+    // error handling
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ success: false, error: err.message });
+    }
     res.status(500).json({ success: false, error: err.message });
   }
 };

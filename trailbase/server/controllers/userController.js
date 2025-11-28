@@ -67,7 +67,11 @@ async function getPowerUsers(req, res) {
     res.json({ success: true, users });
   } catch (err) {
     console.error("error fetching power users:", err);
-    res.status(500).json({ success: false });
+    // error handling
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ success: false, error: err.message });
+    }
+    res.status(500).json({ success: false, error: "failed to fetch power users" });
   }
 }
 

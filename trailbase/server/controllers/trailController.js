@@ -7,13 +7,16 @@ async function searchTrails(req, res) {
     const { filters } = req.body;
 
     if (!filters || !Array.isArray(filters) || filters.length === 0) {
-      return res.status(400).json({ error: "Filters array required" });
+      return res.status(400).json({ error: "need filters" });
     }
 
     const results = await trailService.searchTrails(filters);
     res.json(results);
   } catch (err) {
     console.error("error searching trails:", err);
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ error: err.message });
+    }
     res.status(500).json({ error: "server error" });
   }
 }
@@ -32,6 +35,10 @@ async function getPopularTrails(req, res) {
     res.json({ success: true, trails: Array.isArray(trails) ? trails : [] });
   } catch (err) {
     console.error("error fetching popular trails:", err);
+    // error handling
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ success: false, error: err.message });
+    }
     res.status(500).json({ success: false, error: "server error" });
   }
 }
