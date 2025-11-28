@@ -77,6 +77,16 @@ async function getComments(req, res) {
   }
 }
 
+async function deletePost(req, res) {
+  const { email, postID } = req.body;
+  try {
+    await postService.deletePost(postID, email);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+}
+
 module.exports = {
   createPost,
   getGlobalFeed,
@@ -85,4 +95,5 @@ module.exports = {
   unlikePost,
   addComment,
   getComments,
+  deletePost,
 };

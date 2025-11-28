@@ -8,7 +8,6 @@ export default function Dashboard({ userData }) {
 
   useEffect(() => {
     if (!userData?.email) return;
-
     async function fetchMyPosts() {
       try {
         const res = await fetch(`/api/feed/dashboard?email=${userData.email}`);
@@ -22,6 +21,10 @@ export default function Dashboard({ userData }) {
     }
     fetchMyPosts();
   }, [userData]);
+
+  const removePostFromView = (deletedID) => {
+    setPosts(posts.filter((p) => p.postID !== deletedID));
+  };
 
   return (
     <div className="max-w-3xl mx-auto p-6">
@@ -56,7 +59,12 @@ export default function Dashboard({ userData }) {
         </div>
       ) : (
         posts.map((post) => (
-          <PostCard key={post.postID} post={post} currentUser={userData} />
+          <PostCard
+            key={post.postID}
+            post={post}
+            currentUser={userData}
+            onDelete={removePostFromView}
+          />
         ))
       )}
     </div>
