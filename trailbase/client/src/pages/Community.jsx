@@ -3,6 +3,7 @@ import TrendingTrailsPanel from "../components/community/TrendingTrailsPanel";
 import PowerUsersPanel from "../components/community/PowerUsersPanel";
 import CompletionistsPanel from "../components/community/CompletionistsPanel";
 import UsersByTrailPanel from "../components/community/UsersByTrailPanel";
+import TrailGuidePanel from "../components/community/TrailGuidePanel";
 
 export default function Community() {
   const [activeTab, setActiveTab] = useState("trails");
@@ -50,6 +51,12 @@ export default function Community() {
         >
           Hikers by Trail
         </button>
+        <button
+          onClick={() => setActiveTab("guide")}
+          className={tabClass("guide")}
+        >
+          Custom Guide
+        </button>
       </div>
 
       <div>
@@ -57,6 +64,7 @@ export default function Community() {
         {activeTab === "users" && <PowerUsersPanel />}
         {activeTab === "completionists" && <CompletionistsPanel />}
         {activeTab === "hikersByTrail" && <UsersByTrailPanel />}
+        {activeTab === "guide" && <TrailGuidePanel />}
       </div>
     </div>
   );

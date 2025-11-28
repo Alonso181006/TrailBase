@@ -60,4 +60,33 @@ async function getAllHikes() {
   });
 }
 
-module.exports = { getUsersByTrail, getAllHikes };
+async function getTrailProjection(selectedAttributes) {
+  const validColumns = ["name", "location", "length", "elevationGain"];
+
+  if (!Array.isArray(selectedAttributes) || selectedAttributes.length === 0) {
+    throw new Error("No attributes selected");
+  }
+
+  const safeColumns = selectedAttributes.filter((attr) =>
+    validColumns.includes(attr)
+  );
+
+  if (safeColumns.length === 0) {
+    throw new Error("Invalid attributes selected");
+  }
+
+  const columnsString = safeColumns.join(", ");
+
+  return await withOracleDB(async (connection) => {
+    try {
+      const sql = `SELECT ${columnsString} FROM Trail`;
+      const result = await connection.execute(sql);
+      return result.rows;
+    } catch (err) {
+      console.error("getTrailProjection ERROR:", err);
+      throw new Error("Failed to fetch trail data");
+    }
+  });
+}
+
+module.exports = { getUsersByTrail, getAllHikes, getTrailProjection };
