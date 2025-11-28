@@ -1,23 +1,27 @@
 import React, { useState } from "react";
 
 export default function PopularTrails() {
+  // state for search
   const [minCount, setMinCount] = useState("");
   const [trails, setTrails] = useState([]);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showAllWithCounts, setShowAllWithCounts] = useState(false);
 
+  // handle search form submission
   async function onSubmit(e) {
     e && e.preventDefault();
     setError(null);
     setLoading(true);
 
+    // validate input
     if (minCount === "" || isNaN(minCount) || Number(minCount) < 0) {
       setError("Please enter a valid minimum hike count");
       setLoading(false);
       return;
     }
 
+    // fetch popular trails from api
     try {
       const res = await fetch("/api/trails/popular", {
         method: "POST",
@@ -34,8 +38,8 @@ export default function PopularTrails() {
         return;
       }
 
+      // update trails
       const rows = Array.isArray(data.trails) ? data.trails : [];
-      console.debug('popular POST returned rows:', rows.length);
       setTrails(rows);
       setShowAllWithCounts(false);
     } catch (err) {
@@ -46,6 +50,7 @@ export default function PopularTrails() {
     }
   }
 
+  // get all trails with counts
   async function fetchAllWithCounts() {
     setError(null);
     setLoading(true);
@@ -59,9 +64,7 @@ export default function PopularTrails() {
         setTrails([]);
         return;
       }
-      // ensure an array
       const rows = Array.isArray(data.trails) ? data.trails : [];
-      console.debug('fetched trails with counts:', rows.length);
       setTrails(rows);
     } catch (err) {
       setError(String(err));
@@ -122,6 +125,7 @@ export default function PopularTrails() {
               </tr>
             </thead>
             <tbody>
+              {/* display each trail */}
               {trails.map((trail, i) => (
                 <tr key={i} className="hover:bg-gray-50">
                   <td className="border border-gray-300 px-3 py-2">

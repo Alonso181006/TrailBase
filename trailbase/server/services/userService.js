@@ -103,6 +103,17 @@ async function updateUser(newUsername, newName, newPassword, newpfpURL, email) {
 
 async function getPowerUsers(minPosts) {
   return await withOracleDB(async (connection) => {
+    // validate input, error handling
+    if (minPosts !== undefined && minPosts !== null && minPosts !== "") {
+      if (isNaN(minPosts)) {
+        throw { userMessage: "minimum posts must be a number" };
+      }
+      const min = Number(minPosts);
+      if (min < 0) {
+        throw { userMessage: "post count cannot be negative" };
+      }
+    }
+
     let result;
 
     // EXTRA FEATURE - minimum post count. 

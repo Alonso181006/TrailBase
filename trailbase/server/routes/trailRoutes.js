@@ -6,16 +6,17 @@ const trailController = require("../controllers/trailController");
 //defines the api endpoint, connect urls to controllers. 
 router.post("/search", trailController.searchTrails);
 
-//defines the api endpoint, connect urls to controllers. 
+// get popular trails by minimum hike count
 router.post("/popular", trailController.getPopularTrails);
-// list all trails
+
+// get all trails
 router.get("/all", trailController.getAllTrails);
-// list all trails with hike counts
+
+// get all trails with hike counts
 router.get("/all-with-hike-counts", trailController.getAllTrailsWithCounts);
 
-// list of all users who have completed all trails
+// get completionist hikers
 router.get("/completionists", trailController.getCompletionists);
-
 
 module.exports = router;
 

@@ -10,7 +10,7 @@ export default function TrailSearch() {
     const [error, setError] = useState(null);
     const [completionists, setCompletionists] = useState([]);
 
-
+    // load completionist hikers on mount
     async function loadCompletionists() {
         try {
             const res = await fetch("/api/trails/completionists");
@@ -21,7 +21,7 @@ export default function TrailSearch() {
             }
             setCompletionists(data.rows);
         } catch (err) {
-            console.error("Completionists load error:", err);
+            console.error("error loading completionists", err);
         }
     }
 

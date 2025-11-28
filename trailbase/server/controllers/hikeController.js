@@ -1,29 +1,33 @@
 // controllers/hikeController.js
 const hikeService = require("../services/hikeService");
 
+// get users who hiked a specific trail
 exports.getUsersByTrail = async (req, res) => {
   try {
     const { trailName, trailLocation } = req.body;
 
+    // validate inputs
     if (!trailName || !trailLocation) {
-      return res.status(400).json({ success: false, error: "Trail name and location required" });
+      return res.status(400).json({ success: false, error: "need trail name and location" });
     }
 
-    const users = await hikeService.getUsersByTrail(trailName, trailLocation);
+    const users = await require("../services/hikeService").getUsersByTrail(trailName, trailLocation);
 
-    res.json({
-      success: true,
-      users
-    });
+    res.json({ success: true, users });
   } catch (err) {
-    console.error("Error fetching users by trail:", err);
+    console.error("error fetching users by trail:", err);
+    // error handling
+    if (err.statusCode) {
+      return res.status(err.statusCode).json({ success: false, error: err.message });
+    }
     res.status(500).json({ success: false, error: err.message });
   }
 };
 
+// get all hikes
 exports.getAllHikes = async (req, res) => {
   try {
-    const hikes = await require('../services/hikeService').getAllHikes();
+    const hikes = await hikeService.getAllHikes();
     res.json({ success: true, hikes });
   } catch (err) {
     console.error('Error fetching all hikes:', err);

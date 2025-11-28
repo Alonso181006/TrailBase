@@ -294,15 +294,15 @@ INSERT INTO PhotoOfAlbum VALUES (4, 'photo3.jpg');
 INSERT INTO PhotoOfAlbum VALUES (5, 'photo4.jpg');
 INSERT INTO PhotoOfAlbum VALUES (6, 'photo5.jpg');
 
--- Additional data: give Alonso a second post so he becomes a power user
+-- giving Alonso a second post so he becomes a power user, edge case for power user. 
 INSERT INTO PhotoAlbums VALUES (7, 'Alonso Album', 'Alonso second post album', TIMESTAMP '2025-02-01 10:00:00');
 INSERT INTO Photo VALUES ('photo6.jpg', 'Alonso summit', 'Grouse Mountain', TIMESTAMP '2025-02-01 09:30:00');
 INSERT INTO PhotoOfAlbum VALUES (7, 'photo6.jpg');
 INSERT INTO Post VALUES (7, 'Alonso Extra Post', 'Another great hike!', 'public', 7);
--- Map Alonso's new post to an existing hike (hikeID 6 -> Grouse Grind)
+-- mapping Alonso's new post to an existing hike (hikeID 6 -> Grouse Grind).
 INSERT INTO PostForHike VALUES ('alonso@gmail.com', 6, 7);
 INSERT INTO TrailOfPost VALUES (7, 'Grouse Grind', 'Grouse Mountain');
--- Small interaction for the new post
+-- small interaction for the new post, extra dml. 
 INSERT INTO Interactions VALUES (7, 1, 'like', NULL, TIMESTAMP '2025-02-01 11:00:00');
 INSERT INTO Interacts VALUES ('dhweya@gmail.com', 7);
 

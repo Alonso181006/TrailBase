@@ -8,6 +8,40 @@ const oracledb = require("oracledb");
 async function searchTrails(filters) {
   // Expect filters to be an array of objects: { attribute: 'name'|'location'|'difficulty'|'length', operator, value, logic }
   return await withOracleDB(async (connection) => {
+    // validate filters input
+    if (!Array.isArray(filters) || filters.length === 0) {
+      throw { userMessage: "invalid filters provided" };
+    }
+
+    // validate each filter
+    for (const f of filters) {
+      if (!f.attribute || !f.operator || f.value === undefined) {
+        throw { userMessage: "each filter must have attribute, operator, and value" };
+      }
+
+      // validate attribute
+      const validAttributes = ['name', 'location', 'difficulty', 'length', 'minlength'];
+      if (!validAttributes.includes((f.attribute || '').toLowerCase())) {
+        throw { userMessage: "invalid search field: " + f.attribute };
+      }
+
+      // validate operator
+      const validOperators = ['LIKE', '=', '>=', '<=', '>', '<'];
+      if (!validOperators.includes((f.operator || '').toUpperCase())) {
+        throw { userMessage: "invalid operator: " + f.operator };
+      }
+
+      // for LIKE, value should be string
+      if ((f.operator || '').toUpperCase() === 'LIKE' && typeof f.value !== 'string') {
+        throw { userMessage: "search value must be text" };
+      }
+
+      // for numeric comparisons on length, value should be numeric
+      if ((f.attribute || '').toLowerCase() === 'length' && isNaN(f.value)) {
+        throw { userMessage: "length must be a number" };
+      }
+    }
+
     let query = `
       SELECT t.trailID AS "trailID",
              t.name AS "name",
@@ -40,10 +74,9 @@ async function searchTrails(filters) {
           column = 't.length';
           break;
         default:
-          column = f.attribute; // fallback (in case caller used full column name)
+          column = f.attribute;
       }
 
-      // If operator is LIKE and value is a JS string without % already, allow caller to pass %...%
       query += ` ${index === 0 ? 'AND' : (f.logic || 'AND')} ${column} ${f.operator} :${key}`;
       params[key] = f.value;
     });
@@ -58,7 +91,11 @@ async function searchTrails(filters) {
     return result.rows || [];
   }).catch((err) => {
     console.error('searchTrails ERROR:', err);
-    return [];
+    // throw user-friendly error or return it
+    if (err.userMessage) {
+      throw { statusCode: 400, message: err.userMessage };
+    }
+    throw { statusCode: 500, message: "search failed" };
   });
 }
 
@@ -67,8 +104,17 @@ async function searchTrails(filters) {
 //
 async function getPopularTrails(minCount) {
   return await withOracleDB(async (connection) => {
-    // Ensure minCount is a number (default 0). Use LEFT JOIN so trails with zero hikes
-    // are included when minCount is 0. Use >= so "minimum of the given number" is inclusive.
+    // validate input
+    if (minCount !== undefined && minCount !== null && minCount !== "") {
+      if (isNaN(minCount)) {
+        throw { userMessage: "minimum hike count must be a number" };
+      }
+      const min = Number(minCount);
+      if (min < 0) {
+        throw { userMessage: "minimum count cannot be negative" };
+      }
+    }
+
     const min = Number(minCount) || 0;
     const sql = `
         SELECT t.name AS "name",
@@ -90,7 +136,10 @@ async function getPopularTrails(minCount) {
       return result.rows || [];
   }).catch((err) => {
     console.error("getPopularTrails ERROR:", err);
-    throw err;
+    if (err.userMessage) {
+      throw { statusCode: 400, message: err.userMessage };
+    }
+    throw { statusCode: 500, message: "failed to fetch popular trails" };
   });
 }
 
