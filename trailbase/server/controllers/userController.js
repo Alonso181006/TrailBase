@@ -62,18 +62,38 @@ async function getUser(req, res) {
 }
 
 async function updateUser(req, res) {
-  const { email, username, name, password, pfpURL } = req.body;
-  const updateResult = await userService.updateUser(
-    username,
-    name,
-    password,
-    pfpURL,
-    email
-  );
-  if (updateResult) {
-    res.json({ success: true });
-  } else {
-    res.status(500).json({ success: false });
+  try {
+    const { email, username, name, password, pfpURL } = req.body;
+
+    const updateResult = await userService.updateUser(
+      username,
+      name,
+      password,
+      pfpURL,
+      email
+    );
+
+    if (updateResult) {
+      res.status(200).json({ success: true });
+    } else {
+      res.status(500).json({ success: false, error: "Update failed" });
+    }
+  } catch (err) {
+    if (
+      err.message.includes("already in use") ||
+      err.message.includes("already taken")
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: err.message,
+      });
+    }
+
+    console.error("Update User Error:", err);
+    res.status(500).json({
+      success: false,
+      error: "Internal Server Error",
+    });
   }
 }
 

@@ -103,7 +103,7 @@ function Profile({ userData }) {
         setPreview("");
         setFile(null);
       } else {
-        setMessage({ type: "error", text: "Failed to update profile." });
+        setMessage({ type: "error", text: data.error });
       }
     } catch (err) {
       console.error("Update failed:", err);

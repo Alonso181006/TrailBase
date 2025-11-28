@@ -102,14 +102,29 @@ async function getUser(email) {
 // -----------------------------
 async function updateUser(newUsername, newName, newPassword, newpfpURL, email) {
   return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `UPDATE Users SET username = :newUsername, name = :newName, passwordHash = :newPassword, pfpURL = :newpfpURL WHERE email = :email`,
-      { newUsername, newName, newPassword, newpfpURL, email },
-      { autoCommit: true }
+    const checkResult = await connection.execute(
+      `SELECT username FROM Users WHERE username = :newUsername AND email != :email`,
+      { newUsername, email },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
+
+    if (checkResult.rows.length > 0) {
+      throw new Error("Username is already taken.");
+    }
+
+    let sql = `UPDATE Users SET username = :newUsername, name = :newName, pfpURL = :newpfpURL`;
+    const params = { newUsername, newName, newpfpURL, email };
+
+    if (newPassword && newPassword.trim() !== "") {
+      sql += `, passwordHash = :newPassword`;
+      params.newPassword = newPassword;
+    }
+
+    sql += ` WHERE email = :email`;
+
+    const result = await connection.execute(sql, params, { autoCommit: true });
+
     return result.rowsAffected && result.rowsAffected > 0;
-  }).catch(() => {
-    return [];
   });
 }
 
