@@ -87,6 +87,16 @@ async function deletePost(req, res) {
   }
 }
 
+async function getLeaderboard(req, res) {
+  try {
+    const rows = await postService.getLeaderboard();
+    res.json({ rows: rows });
+  } catch (err) {
+    console.error("Get leaderboard error:", err);
+    res.status(500).json({ error: "Failed to fetch leaderboard" });
+  }
+}
+
 module.exports = {
   createPost,
   getGlobalFeed,
@@ -96,4 +106,5 @@ module.exports = {
   addComment,
   getComments,
   deletePost,
+  getLeaderboard,
 };
