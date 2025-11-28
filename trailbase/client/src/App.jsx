@@ -50,7 +50,6 @@ function App() {
     setIsAuthenticated(false);
     setUserData(null);
     resetTable();
-    <Navigate to="/" replace />;
   };
 
   return (
@@ -62,14 +61,17 @@ function App() {
       )}
 
       <Routes>
-        {/* Public Routes */}
         <Route
           path="/"
           element={
-            <Home
-              setIsAuthenticated={setIsAuthenticated}
-              setUserData={setUserData}
-            />
+            isAuthenticated ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Home
+                setIsAuthenticated={setIsAuthenticated}
+                setUserData={setUserData}
+              />
+            )
           }
         />
 
@@ -96,7 +98,7 @@ function App() {
           path="/post"
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <InsertPost userData={userData}/>
+              <InsertPost userData={userData} />
             </ProtectedRoute>
           }
         />
