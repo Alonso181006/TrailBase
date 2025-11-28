@@ -1,4 +1,3 @@
-const oracledb = require("oracledb");
 const { withOracleDB } = require("../db/oraclePool");
 
 function mapPostRows(rows) {
@@ -49,8 +48,6 @@ async function createPost(data) {
       const newHikeID = idRes.rows[0][1];
       const newAlbumID = idRes.rows[0][2];
 
-      console.log("Generated IDs:", { newPostID, newHikeID, newAlbumID });
-
       await connection.execute(
         `INSERT INTO HikeTime (startTime, endTime, duration) 
                  VALUES (TO_TIMESTAMP(:s, 'YYYY-MM-DD HH24:MI'), TO_TIMESTAMP(:e, 'YYYY-MM-DD HH24:MI'), :d)`,
@@ -82,8 +79,53 @@ async function createPost(data) {
       );
 
       await connection.commit();
-
       return { success: true, postID: newPostID };
+    } catch (err) {
+      if (connection) {
+        try {
+          await connection.rollback();
+        } catch (e) {
+          console.error("Rollback failed", e);
+        }
+      }
+      throw err;
+    }
+  });
+}
+
+async function deletePost(postID, userEmail) {
+  return await withOracleDB(async (connection) => {
+    try {
+      const checkRes = await connection.execute(
+        `SELECT pfh.hikeID, p.photoAlbumID
+                 FROM Post p
+                 JOIN PostForHike pfh ON p.postID = pfh.postID
+                 WHERE p.postID = :pid AND pfh.email = :email`,
+        [postID, userEmail]
+      );
+
+      if (checkRes.rows.length === 0) {
+        throw new Error("Post not found or unauthorized");
+      }
+
+      const hikeID = checkRes.rows[0][0];
+      const albumID = checkRes.rows[0][1];
+
+      if (hikeID) {
+        await connection.execute(`DELETE FROM Hike WHERE hikeID = :id`, [
+          hikeID,
+        ]);
+      }
+
+      if (albumID) {
+        await connection.execute(
+          `DELETE FROM PhotoAlbums WHERE photoAlbumID = :id`,
+          [albumID]
+        );
+      }
+
+      await connection.commit();
+      return { success: true };
     } catch (err) {
       if (connection) {
         try {
@@ -178,6 +220,7 @@ async function removeLike(email, postID) {
 
 module.exports = {
   createPost,
+  deletePost,
   getFeed,
   getComments,
   addInteraction,

@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 
-export default function PostCard({ post, currentUser }) {
-  const [likes, setLikes] = useState(post.likeCount);
-  const [isLiked, setIsLiked] = useState(post.isLiked);
+export default function PostCard({ post, currentUser, onDelete }) {
+  const [likes, setLikes] = useState(post.likeCount || 0);
+  const [isLiked, setIsLiked] = useState(post.isLiked || false);
   const [comments, setComments] = useState([]);
   const [showComments, setShowComments] = useState(false);
   const [newComment, setNewComment] = useState("");
   const [loadingComments, setLoadingComments] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const handleLike = async () => {
     const previousState = isLiked;
@@ -76,8 +77,38 @@ export default function PostCard({ post, currentUser }) {
     }
   };
 
+  const handleDelete = async () => {
+    if (
+      !window.confirm(
+        "Are you sure you want to delete this post? This cannot be undone."
+      )
+    )
+      return;
+    setIsDeleting(true);
+    try {
+      const res = await fetch("/api/post/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: currentUser.email, postID: post.postID }),
+      });
+      if (res.ok) {
+        onDelete(post.postID); // Notify parent to remove from list
+      } else {
+        alert("Failed to delete post");
+        setIsDeleting(false);
+      }
+    } catch (err) {
+      alert("Error deleting post");
+      setIsDeleting(false);
+    }
+  };
+
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6">
+    <div
+      className={`bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-6 transition-opacity duration-300 ${
+        isDeleting ? "opacity-50" : "opacity-100"
+      }`}
+    >
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center space-x-3">
           <img
@@ -91,14 +122,38 @@ export default function PostCard({ post, currentUser }) {
           <div>
             <h3 className="font-bold text-gray-900">{post.username}</h3>
             <p className="text-xs text-gray-500">
-              hiked
+              hiked{" "}
               <span className="text-emerald-600 font-semibold">
                 {post.trailName}
-              </span>
+              </span>{" "}
               on {post.hikeDate}
             </p>
           </div>
         </div>
+
+        {onDelete && (
+          <button
+            onClick={handleDelete}
+            disabled={isDeleting}
+            className="text-gray-400 hover:text-red-500 transition p-2 rounded-full hover:bg-red-50"
+            title="Delete Post"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+              />
+            </svg>
+          </button>
+        )}
       </div>
 
       <div className="mb-4">
