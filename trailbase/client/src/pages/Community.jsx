@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import TrendingTrailsPanel from "../components/community/TrendingTrailsPanel";
 import PowerUsersPanel from "../components/community/PowerUsersPanel";
 import CompletionistsPanel from "../components/community/CompletionistsPanel";
+import UsersByTrailPanel from "../components/community/UsersByTrailPanel";
 
 export default function Community() {
   const [activeTab, setActiveTab] = useState("trails");
@@ -43,12 +44,19 @@ export default function Community() {
         >
           Completionists
         </button>
+        <button
+          onClick={() => setActiveTab("hikersByTrail")}
+          className={tabClass("hikersByTrail")}
+        >
+          Hikers by Trail
+        </button>
       </div>
 
       <div>
         {activeTab === "trails" && <TrendingTrailsPanel />}
         {activeTab === "users" && <PowerUsersPanel />}
         {activeTab === "completionists" && <CompletionistsPanel />}
+        {activeTab === "hikersByTrail" && <UsersByTrailPanel />}
       </div>
     </div>
   );
