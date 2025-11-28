@@ -9,21 +9,9 @@ export default function TrailSearch() {
 
   const [results, setResults] = useState([]);
   const [error, setError] = useState(null);
-  const [completionists, setCompletionists] = useState([]);
   const [loading, setLoading] = useState(false);
-  async function loadCompletionists() {
-    try {
-      const res = await fetch("/api/trails/completionists");
-      const data = await res.json();
-      if (!res.ok) throw new Error("Failed to fetch completionists");
-      setCompletionists(data.rows || []);
-    } catch (err) {
-      console.error(err);
-    }
-  }
 
   useEffect(() => {
-    loadCompletionists();
     fetchAll();
   }, []);
 
@@ -336,40 +324,6 @@ export default function TrailSearch() {
                   )}
                 </tbody>
               </table>
-            </div>
-          </div>
-
-          <div className="mt-8">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-gray-800">
-                Division Query (Move to Community Tab Later)
-              </h3>
-              <button
-                onClick={loadCompletionists}
-                className="text-sm text-emerald-600 hover:underline"
-              >
-                Refresh List
-              </button>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {completionists.map((user, idx) => (
-                <div
-                  key={idx}
-                  className="bg-white p-4 rounded-lg shadow-sm border border-gray-100 flex items-center space-x-3"
-                >
-                  <div className="h-10 w-10 bg-yellow-100 rounded-full flex items-center justify-center text-yellow-600">
-                    ★
-                  </div>
-                  <div>
-                    <p className="font-semibold text-gray-900 text-sm">
-                      {user.USERNAME || user[2]}
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      {user.EMAIL || user[0]}
-                    </p>
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         </div>

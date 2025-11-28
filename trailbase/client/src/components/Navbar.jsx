@@ -47,7 +47,7 @@ function Navbar({ setIsAuthenticated }) {
               Explore Trails
             </Link>
 
-            <Link to="/power-users" className={linkClass("/power-users")}>
+            <Link to="/community" className={linkClass("/community")}>
               Community
             </Link>
           </div>
