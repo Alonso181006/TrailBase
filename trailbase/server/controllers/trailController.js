@@ -28,7 +28,9 @@ async function getPopularTrails(req, res) {
 
     const min = Number(minCount);
     if (Number.isNaN(min) || min < 0) {
-      return res.status(400).json({ success: false, error: 'mincount must be non-negative' });
+      return res
+        .status(400)
+        .json({ success: false, error: "mincount must be non-negative" });
     }
 
     const trails = await trailService.getPopularTrails(min);
@@ -37,7 +39,9 @@ async function getPopularTrails(req, res) {
     console.error("error fetching popular trails:", err);
     // error handling
     if (err.statusCode) {
-      return res.status(err.statusCode).json({ success: false, error: err.message });
+      return res
+        .status(err.statusCode)
+        .json({ success: false, error: err.message });
     }
     res.status(500).json({ success: false, error: "server error" });
   }
@@ -49,8 +53,8 @@ async function getAllTrailsWithCounts(req, res) {
     const rows = await trailService.getAllTrailsWithHikeCounts();
     res.json({ success: true, trails: rows });
   } catch (err) {
-    console.error('error fetching trails with counts:', err);
-    res.status(500).json({ success: false, error: 'server error' });
+    console.error("error fetching trails with counts:", err);
+    res.status(500).json({ success: false, error: "server error" });
   }
 }
 
@@ -60,20 +64,20 @@ async function getAllTrails(req, res) {
     const trails = await trailService.getAllTrails();
     res.json({ success: true, trails });
   } catch (err) {
-    console.error('error fetching all trails:', err);
-    res.status(500).json({ success: false, error: 'server error' });
+    console.error("error fetching all trails:", err);
+    res.status(500).json({ success: false, error: "server error" });
   }
 }
 
 // DIVISION QUERY ----------------------------------------
 async function getCompletionists(req, res) {
-    try {
-      const rows = await trailService.getCompletionists();
-      res.json({ rows: rows });
-    } catch (err) {
-      console.error("Get completionsist error:", err);
-      res.status(500).json({ error: "Failed to fetch completionsists" });
-    }
+  try {
+    const rows = await trailService.getCompletionists();
+    res.json({ rows: rows });
+  } catch (err) {
+    console.error("Get completionsist error:", err);
+    res.status(500).json({ error: "Failed to fetch completionsists" });
+  }
 }
 
 // EXPORT FUNCTIONS
@@ -82,5 +86,5 @@ module.exports = {
   getPopularTrails,
   getAllTrails,
   getCompletionists,
-  getAllTrailsWithCounts
+  getAllTrailsWithCounts,
 };
