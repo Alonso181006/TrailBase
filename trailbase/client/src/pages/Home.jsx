@@ -51,7 +51,7 @@ function Home({ setUserData, setIsAuthenticated }) {
     setLoading(false);
 
     if (data.error) {
-      setErrorMessage("Account creation failed. Try again.");
+      setErrorMessage(`${data.error} Try again.`);
       return;
     }
 

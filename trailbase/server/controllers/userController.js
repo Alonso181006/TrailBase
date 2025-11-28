@@ -23,13 +23,31 @@ async function authUser(req, res) {
 
 // create new user
 async function createUser(req, res) {
-  const { email, username, password } = req.body;
-  const rows = await userService.createUser(email, username, password);
+  try {
+    const { email, username, password } = req.body;
+    const rows = await userService.createUser(email, username, password);
 
-  res.json({
-    success: rows.length > 0,
-    info: rows[0] ?? null,
-  });
+    res.status(200).json({
+      success: true,
+      info: rows[0],
+    });
+  } catch (err) {
+    if (
+      err.message.includes("already in use") ||
+      err.message.includes("already taken")
+    ) {
+      return res.status(400).json({
+        success: false,
+        error: err.message,
+      });
+    }
+
+    console.error("Create User Error:", err);
+    res.status(500).json({
+      success: false,
+      error: "Internal Server Error",
+    });
+  }
 }
 
 // get user by email
