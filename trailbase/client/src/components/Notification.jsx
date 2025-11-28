@@ -14,7 +14,12 @@ const icons = {
   warning: "⚠",
 };
 
-export default function Notification({ message, type, onClose, duration = 4000 }) {
+export default function Notification({
+  message,
+  type,
+  onClose,
+  duration = 4000,
+}) {
   useEffect(() => {
     if (!message) return;
     const timer = setTimeout(onClose, duration);
@@ -26,14 +31,19 @@ export default function Notification({ message, type, onClose, duration = 4000 }
   const title = type.charAt(0).toUpperCase() + type.slice(1);
 
   return (
-    <div className={`fixed top-4 right-4 border-l-4 p-4 rounded shadow-lg ${styles[type]} max-w-md z-50`}>
+    <div
+      className={`fixed top-4 right-4 border-l-4 p-4 rounded shadow-lg ${styles[type]} max-w-md z-50`}
+    >
       <div className="flex gap-3">
         <span className="text-lg flex-shrink-0">{icons[type]}</span>
         <div className="flex-1">
           <p className="font-semibold">{title}!</p>
           <p className="text-sm">{message}</p>
         </div>
-        <button onClick={onClose} className="text-lg opacity-75 hover:opacity-100">
+        <button
+          onClick={onClose}
+          className="text-lg opacity-75 hover:opacity-100"
+        >
           ×
         </button>
       </div>

@@ -16,28 +16,39 @@ async function searchTrails(filters) {
     // validate each filter
     for (const f of filters) {
       if (!f.attribute || !f.operator || f.value === undefined) {
-        throw { userMessage: "each filter must have attribute, operator, and value" };
+        throw {
+          userMessage: "each filter must have attribute, operator, and value",
+        };
       }
 
       // validate attribute
-      const validAttributes = ['name', 'location', 'difficulty', 'length', 'minlength'];
-      if (!validAttributes.includes((f.attribute || '').toLowerCase())) {
+      const validAttributes = [
+        "name",
+        "location",
+        "difficulty",
+        "length",
+        "minlength",
+      ];
+      if (!validAttributes.includes((f.attribute || "").toLowerCase())) {
         throw { userMessage: "invalid search field: " + f.attribute };
       }
 
       // validate operator
-      const validOperators = ['LIKE', '=', '>=', '<=', '>', '<'];
-      if (!validOperators.includes((f.operator || '').toUpperCase())) {
+      const validOperators = ["LIKE", "=", ">=", "<=", ">", "<"];
+      if (!validOperators.includes((f.operator || "").toUpperCase())) {
         throw { userMessage: "invalid operator: " + f.operator };
       }
 
       // for LIKE, value should be string
-      if ((f.operator || '').toUpperCase() === 'LIKE' && typeof f.value !== 'string') {
+      if (
+        (f.operator || "").toUpperCase() === "LIKE" &&
+        typeof f.value !== "string"
+      ) {
         throw { userMessage: "search value must be text" };
       }
 
       // for numeric comparisons on length, value should be numeric
-      if ((f.attribute || '').toLowerCase() === 'length' && isNaN(f.value)) {
+      if ((f.attribute || "").toLowerCase() === "length" && isNaN(f.value)) {
         throw { userMessage: "length must be a number" };
       }
     }
@@ -59,30 +70,32 @@ async function searchTrails(filters) {
     filters.forEach((f, index) => {
       const key = `p${index}`;
       let column;
-      switch ((f.attribute || '').toLowerCase()) {
-        case 'name':
-          column = 't.name';
+      switch ((f.attribute || "").toLowerCase()) {
+        case "name":
+          column = "t.name";
           break;
-        case 'location':
-          column = 't.location';
+        case "location":
+          column = "t.location";
           break;
-        case 'difficulty':
-          column = 'ld.difficulty';
+        case "difficulty":
+          column = "ld.difficulty";
           break;
-        case 'length':
-        case 'minlength':
-          column = 't.length';
+        case "length":
+        case "minlength":
+          column = "t.length";
           break;
         default:
           column = f.attribute;
       }
 
-      query += ` ${index === 0 ? 'AND' : (f.logic || 'AND')} ${column} ${f.operator} :${key}`;
+      query += ` ${index === 0 ? "AND" : f.logic || "AND"} ${column} ${
+        f.operator
+      } :${key}`;
       params[key] = f.value;
     });
 
-    console.log('searchTrails QUERY:', query);
-    console.log('searchTrails PARAMS:', params);
+    console.log("searchTrails QUERY:", query);
+    console.log("searchTrails PARAMS:", params);
 
     const result = await connection.execute(query, params, {
       outFormat: oracledb.OUT_FORMAT_OBJECT,
@@ -90,7 +103,7 @@ async function searchTrails(filters) {
 
     return result.rows || [];
   }).catch((err) => {
-    console.error('searchTrails ERROR:', err);
+    console.error("searchTrails ERROR:", err);
     // throw user-friendly error or return it
     if (err.userMessage) {
       throw { statusCode: 400, message: err.userMessage };
@@ -127,13 +140,13 @@ async function getPopularTrails(minCount) {
         ORDER BY "hikeCount" DESC
       `;
 
-      const result = await connection.execute(
-        sql,
-        { min: min },
-        { outFormat: oracledb.OUT_FORMAT_OBJECT }
-      );
+    const result = await connection.execute(
+      sql,
+      { min: min },
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
 
-      return result.rows || [];
+    return result.rows || [];
   }).catch((err) => {
     console.error("getPopularTrails ERROR:", err);
     if (err.userMessage) {
@@ -158,10 +171,14 @@ async function getAllTrails() {
       ORDER BY t.name
     `;
 
-    const result = await connection.execute(sql, {}, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    const result = await connection.execute(
+      sql,
+      {},
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
     return result.rows;
   }).catch((err) => {
-    console.error('getAllTrails ERROR:', err);
+    console.error("getAllTrails ERROR:", err);
     return [];
   });
 }
@@ -179,19 +196,23 @@ async function getAllTrailsWithHikeCounts() {
       ORDER BY t.name
     `;
 
-    const result = await connection.execute(sql, {}, { outFormat: oracledb.OUT_FORMAT_OBJECT });
+    const result = await connection.execute(
+      sql,
+      {},
+      { outFormat: oracledb.OUT_FORMAT_OBJECT }
+    );
     return result.rows || [];
   }).catch((err) => {
-    console.error('getAllTrailsWithHikeCounts ERROR:', err);
+    console.error("getAllTrailsWithHikeCounts ERROR:", err);
     return [];
   });
 }
 
 // Retrive all completionists (division query)
 async function getCompletionists() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT u.email, u.name, u.username
+  return await withOracleDB(async (connection) => {
+    const result = await connection.execute(
+      `SELECT u.email, u.name, u.username
              FROM Users u
              WHERE NOT EXISTS (
                  SELECT st.name, st.location
@@ -202,19 +223,19 @@ async function getCompletionists() {
                  JOIN PostForHike pfh ON h.hikeID = pfh.hikeID
                  WHERE pfh.email = u.email
              )`
-        );
-        return result.rows;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
+    );
+    return result.rows;
+  }).catch((err) => {
+    console.error("Oracle select error:", err);
+    throw err;
+  });
 }
 
 // expose it
 module.exports = {
-    searchTrails,
-    getPopularTrails,
+  searchTrails,
+  getPopularTrails,
   getAllTrails,
   getAllTrailsWithHikeCounts,
-    getCompletionists
-  };
+  getCompletionists,
+};
