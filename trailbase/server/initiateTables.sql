@@ -304,7 +304,7 @@ INSERT INTO Post VALUES (7, 'Alonso Extra Post', 'Another great hike!', 'public'
 INSERT INTO PostForHike VALUES ('alonso@gmail.com', 6, 7);
 INSERT INTO TrailOfPost VALUES (7, 'Grouse Grind', 'Grouse Mountain');
 -- small interaction for the new post, extra dml. 
-INSERT INTO Interactions VALUES (7, 1, 'like', NULL, TIMESTAMP '2025-02-01 11:00:00');
+INSERT INTO Interactions VALUES (7, 1, 'like', NULL, TIMESTAMP '2025-02-01 11:00:00', 'dhweya@gmail.com');
 INSERT INTO Interacts VALUES ('dhweya@gmail.com', 7);
 
 COMMIT;
