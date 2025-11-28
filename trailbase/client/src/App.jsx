@@ -17,6 +17,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
 import ResetButton from "./components/ResetButton";
 import Community from "./pages/Community";
+import Feed from "./pages/Feed";
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
@@ -84,7 +85,16 @@ function App() {
           }
         />
 
-        <Route // Done Fixing CSS
+        <Route
+          path="/feed"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <Feed userData={userData} />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
           path="/trails"
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
@@ -96,9 +106,9 @@ function App() {
         <Route
           path="/post"
           element={
-            // <ProtectedRoute isAuthenticated={isAuthenticated}>
-            <InsertPost userData={userData} />
-            // </ProtectedRoute>
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <InsertPost userData={userData} />
+            </ProtectedRoute>
           }
         />
 

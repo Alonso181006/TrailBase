@@ -1,6 +1,22 @@
 const oracledb = require("oracledb");
 const { withOracleDB } = require("../db/oraclePool");
 
+function mapPostRows(rows) {
+  return rows.map((row) => ({
+    postID: row[0],
+    title: row[1],
+    content: row[2],
+    username: row[3],
+    pfpURL: row[4],
+    trailName: row[5],
+    hikeDate: row[6],
+    likeCount: row[7],
+    commentCount: row[8],
+    isLiked: row[9] === 1,
+    currentUserEmail: row[10],
+  }));
+}
+
 async function createPost(data) {
   const {
     email,
@@ -81,4 +97,89 @@ async function createPost(data) {
   });
 }
 
-module.exports = { createPost };
+async function getFeed(currentUserEmail, type) {
+  return await withOracleDB(async (connection) => {
+    let sql = `
+        SELECT 
+            p.postID, p.title, p.content, 
+            u.username, u.pfpURL, 
+            h.name as trailName, 
+            TO_CHAR(h.endTime, 'YYYY-MM-DD') as hikeDate,
+            (SELECT COUNT(*) FROM Interactions i WHERE i.postID = p.postID AND i.type = 'like') as likeCount,
+            (SELECT COUNT(*) FROM Interactions i WHERE i.postID = p.postID AND i.type = 'comment') as commentCount,
+            (SELECT COUNT(*) FROM Interactions i WHERE i.postID = p.postID AND i.type = 'like' AND i.email = :email) as isLiked,
+            pfh.email as authorEmail
+        FROM Post p
+        JOIN PostForHike pfh ON p.postID = pfh.postID
+        JOIN Users u ON pfh.email = u.email
+        JOIN Hike h ON pfh.hikeID = h.hikeID
+    `;
+
+    if (type === "dashboard") {
+      sql += ` WHERE pfh.email = :email`;
+    } else {
+      sql += ` WHERE p.visibility = 'public' OR pfh.email = :email`;
+    }
+
+    sql += ` ORDER BY p.postID DESC`;
+
+    const result = await connection.execute(sql, { email: currentUserEmail });
+    return mapPostRows(result.rows);
+  });
+}
+
+async function getComments(postID) {
+  return await withOracleDB(async (connection) => {
+    const sql = `
+            SELECT i.content, u.username, u.pfpURL
+            FROM Interactions i
+            JOIN Users u ON i.email = u.email
+            WHERE i.postID = :pid AND i.type = 'comment'
+            ORDER BY i.timestamp ASC
+        `;
+    const result = await connection.execute(sql, [postID]);
+    return result.rows.map((r) => ({
+      content: r[0],
+      username: r[1],
+      pfpURL: r[2],
+    }));
+  });
+}
+
+async function addInteraction(email, postID, type, content = null) {
+  return await withOracleDB(async (connection) => {
+    const idRes = await connection.execute(
+      `SELECT NVL(MAX(interactionID), 0) + 1 FROM Interactions WHERE postID = :pid`,
+      [postID]
+    );
+    const newID = idRes.rows[0][0];
+
+    await connection.execute(
+      `INSERT INTO Interactions (postID, interactionID, type, content, timestamp, email)
+             VALUES (:pid, :iid, :type, :content, SYSDATE, :email)`,
+      { pid: postID, iid: newID, type, content, email }
+    );
+
+    await connection.commit();
+    return { success: true };
+  });
+}
+
+async function removeLike(email, postID) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `DELETE FROM Interactions WHERE postID = :pid AND type = 'like' AND email = :email`,
+      { pid: postID, email }
+    );
+    await connection.commit();
+    return { success: true };
+  });
+}
+
+module.exports = {
+  createPost,
+  getFeed,
+  getComments,
+  addInteraction,
+  removeLike,
+};
