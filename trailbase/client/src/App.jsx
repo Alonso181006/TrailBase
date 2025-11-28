@@ -96,9 +96,9 @@ function App() {
         <Route
           path="/post"
           element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <InsertPost userData={userData} />
-            </ProtectedRoute>
+            // <ProtectedRoute isAuthenticated={isAuthenticated}>
+            <InsertPost userData={userData} />
+            // </ProtectedRoute>
           }
         />
 

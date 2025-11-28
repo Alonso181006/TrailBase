@@ -1,220 +1,286 @@
 import React, { useState, useEffect } from "react";
-import Notification from "../components/Notification";
+import { useNavigate } from "react-router-dom";
 
-export default function InsertPost({ userData }) {
-    const [postID, setPostID] = useState("");
-    const [postTitle, setPostTitle] = useState("");
-    const [postContent, setPostContent] = useState("");
-    const [visibility, setVisibility] = useState("public");
-    const [photoAlbumID, setPhotoAlbumID] = useState("");
-    const [hikeID, setHikeID] = useState("")
-    const [albums, setAlbums] = useState([]);
-    const [leaderboard, setLeaderboard] = useState([]);
-    const [notification, setNotification] = useState({ message: "", type: "" });
+export default function CreatePost({ userData }) {
+  const navigate = useNavigate();
 
-    async function loadAlbums() {
-        try {
-            const res = await fetch("/api/post/get-albums");
-            const data = await res.json();
-            if (!res.ok) {
-                console.error("Album fetch failed");
-                return;
-            }
-            setAlbums(data.albums);
-        } catch (err) {
-            console.error("Album load error:", err);
-        }
+  const [formData, setFormData] = useState({
+    title: "",
+    content: "",
+    visibility: "public",
+    trailKey: "",
+    date: new Date().toISOString().split("T")[0],
+    startTime: "",
+    endTime: "",
+  });
+
+  const [trails, setTrails] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState({ type: "", msg: "" });
+
+  const getDuration = () => {
+    if (!formData.startTime || !formData.endTime) return null;
+    const start = new Date(`1970-01-01T${formData.startTime}`);
+    const end = new Date(`1970-01-01T${formData.endTime}`);
+    const diff = (end - start) / 1000 / 60;
+    if (diff < 0) return "End time must be after start time";
+    const hours = Math.floor(diff / 60);
+    const mins = diff % 60;
+    return `${hours}h ${mins}m`;
+  };
+
+  useEffect(() => {
+    async function loadTrails() {
+      try {
+        const res = await fetch("/api/trails/all");
+        const data = await res.json();
+        setTrails(data.trails || data.rows || []);
+      } catch (err) {
+        console.error("Failed to load trails", err);
+      }
+    }
+    loadTrails();
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setStatus({ type: "", msg: "" });
+
+    if (!userData) {
+      setStatus({ type: "error", msg: "You must be logged in." });
+      return;
     }
 
-    async function loadLeaderBoard() {
-        try {
-            const res = await fetch("/api/post/get-leaderboard");
-            const data = await res.json();
-            if (!res.ok) {
-                console.error("Leaderboard fetch failed");
-                return;
-            }
-            setLeaderboard(data.rows);
-        } catch (err) {
-            console.error("Leaderboard load error:", err);
-        }
+    setLoading(true);
+    const [trailName, trailLocation] = formData.trailKey.split("|");
+
+    try {
+      const res = await fetch("/api/post/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: userData.email,
+          title: formData.title,
+          content: formData.content,
+          visibility: formData.visibility,
+          trailName,
+          trailLocation,
+          date: formData.date,
+          startTime: formData.startTime,
+          endTime: formData.endTime,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to create post");
+
+      setStatus({ type: "success", msg: "Hike logged and post created!" });
+      setTimeout(() => navigate("/dashboard"), 1500);
+    } catch (err) {
+      setStatus({ type: "error", msg: String(err.message) });
+    } finally {
+      setLoading(false);
     }
+  };
 
-    useEffect(() => {
-        loadAlbums();
-        loadLeaderBoard();
-    }, []);
-
-    async function onSubmit(e) {
-        e && e.preventDefault();
-        setNotification({ message: "", type: "" });
-
-        if (!userData) {
-            setNotification({ message: "Log in required to post!", type: "error" });
-            return;
-        }
-
-        if (!postID || !photoAlbumID || !hikeID) {
-            setNotification({ message: "PostID, PhotoAlbumID, and hikeID are all required", type: "error" });
-            return;
-        }
-
-        try {
-            const res = await fetch("/api/post/check-album-avail", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    photoAlbumID: Number(photoAlbumID)
-                }),
-            });
-            const data = await res.json()
-            if (!res.ok) {
-                setNotification({ message: data.error || "Request failed", type: "error" });
-                return;
-            }
-
-        } catch (err) {
-            setNotification({ message: String(err), type: "error" });
-            return;
-        }
-
-        try {
-            const res = await fetch("/api/post/check-hike-avail", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    email: userData.email,
-                    hikeID: Number(hikeID)
-                }),
-            });
-            const data = await res.json()
-            if (!res.ok) {
-                setNotification({ message: data.error || "Request failed", type: "error" });
-                return;
-            }
-        } catch (err) {
-            setNotification({ message: String(err), type: "error" });
-            return;
-        }
-
-        try {
-            const res = await fetch("/api/post/insert-post", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    postID: Number(postID),
-                    postTitle: postTitle,
-                    postContent: postContent,
-                    visibility: visibility,
-                    photoAlbumID: Number(photoAlbumID),
-                    email: userData.email,
-                    hikeID: Number(hikeID)
-                }),
-            });
-            const data = await res.json();
-            if (!res.ok) {
-                const msg = data?.error || "";
-                if (msg.includes("ORA-00001")) {
-                    setNotification({ message: "PostID already exists. Choose another PostID.", type: "error" });
-                } else {
-                    setNotification({ message: "Error: " + msg, type: "error" });
-                }
-                return;
-            }
-            // Insert succeeded
-            setNotification({ message: "Post created successfully!", type: "success" });
-            setPostID("");
-            setPostTitle("");
-            setPostContent("");
-            setVisibility("public");
-            setPhotoAlbumID("");
-            setHikeID("");
-        } catch (err) {
-            setNotification({ message: String(err), type: "error" });
-        }
-    }
-
-    return (
-        <div className="p-6">
-            <Notification 
-                message={notification.message}
-                type={notification.type}
-                onClose={() => setNotification({ message: "", type: "" })}
-            />
-            
-            <h2 className="text-xl font-semibold mb-3">All-time Posters</h2>
-
-            <table className="table-auto border text-sm w-full">
-                <thead>
-                    <tr className="bg-gray-200">
-                        <th className="border px-3 py-2 text-left">User</th>
-                        <th className="border px-3 py-2 text-left">Count</th>
-                    </tr>
-                </thead>
-
-
-                <tbody>
-                    {leaderboard.map((row, idx) => (
-                        <tr key={idx} className="hover:bg-gray-50">
-                            <td className="border px-3 py-2">{row.USERNAME || row[0]}</td>
-                            <td className="border px-3 py-2">{row.POST_COUNT || row[1]}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-
-            <button className="bg-blue-600 text-white px-3 py-1 rounded" onClick={loadLeaderBoard}>
-                Refresh Leaderboard
-            </button>
-
-            <h2 className="text-xl mb-4">Create New Post</h2>
-            <form onSubmit={onSubmit} className="space-y-3">
-                <div>
-                    <label className="block text-sm">PostID</label>
-                    <input value={postID} onChange={(e) => setPostID(e.target.value)} type="number" step="1" className="border p-1 w-full" />
-                </div>
-
-                <div>
-                    <label className="block text-sm">Title</label>
-                    <input value={postTitle} onChange={(e) => setPostTitle(e.target.value)} className="border p-1 w-full" />
-                </div>
-
-                <div>
-                    <label className="block text-sm">Content</label>
-                    <input value={postContent} onChange={(e) => setPostContent(e.target.value)} className="border p-1 w-full" />
-                </div>
-
-                <div>
-                    <label className="block text-sm">Visibility</label>
-                    <select
-                        value={visibility}
-                        onChange={(e) => setVisibility(e.target.value)}
-                        className="border p-1 w-full"
-                    >
-                        <option value="public">Public</option>
-                        <option value="private">Private</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label className="block text-sm">PhotoAlbumID</label>
-                    <input value={photoAlbumID} onChange={(e) => setPhotoAlbumID(e.target.value)} type="number" step="1" className="border p-1 w-full" />
-                </div>
-
-                <div>
-                    <label className="block text-sm">HikeID</label>
-                    <input value={hikeID} onChange={(e) => setHikeID(e.target.value)} type="number" step="1" className="border p-1 w-full" />
-                </div>
-
-                <div>
-                    <button type="submit" className="bg-blue-600 text-white px-3 py-1 rounded">Submit</button>
-                </div>
-            </form>
-
-            {albums.length === 0 && (
-                <div className="text-gray-600 mt-3">No PhotoAlbums found.</div>
-            )}
-
+  return (
+    <div className="max-w-3xl mx-auto p-6">
+      <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+        <div className="bg-emerald-900 p-6 text-white">
+          <h1 className="text-2xl font-bold">Log a Hike</h1>
+          <p className="text-emerald-200 text-sm mt-1">
+            Share your latest adventure with the community.
+          </p>
         </div>
-    );
+
+        {status.msg && (
+          <div
+            className={`p-4 ${
+              status.type === "success"
+                ? "bg-green-50 text-green-800"
+                : "bg-red-50 text-red-800"
+            }`}
+          >
+            {status.msg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="p-8 space-y-8">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">
+              Details
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Trail
+                </label>
+                <select
+                  name="trailKey"
+                  value={formData.trailKey}
+                  onChange={handleChange}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none bg-white"
+                  required
+                >
+                  <option value="">-- Select a Trail --</option>
+                  {trails.map((t, idx) => {
+                    const name = t.name || t.NAME || t[0];
+                    const loc = t.location || t.LOCATION || t[1];
+                    return (
+                      <option key={idx} value={`${name}|${loc}`}>
+                        {name} ({loc})
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Date
+                </label>
+                <input
+                  type="date"
+                  name="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                  required
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-gray-50 p-6 rounded-xl border border-gray-200">
+            <h3 className="text-sm font-bold text-gray-500 uppercase tracking-wider mb-4">
+              Time Log
+            </h3>
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-6 items-end">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Start Time
+                </label>
+                <input
+                  type="time"
+                  name="startTime"
+                  value={formData.startTime}
+                  onChange={handleChange}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  End Time
+                </label>
+                <input
+                  type="time"
+                  name="endTime"
+                  value={formData.endTime}
+                  onChange={handleChange}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                  required
+                />
+              </div>
+
+              <div className="bg-white p-3 rounded-lg border border-gray-200 text-center">
+                <span className="block text-xs text-gray-500 font-bold uppercase">
+                  Total Duration
+                </span>
+                <span className="text-xl font-bold text-emerald-600">
+                  {getDuration() || "--"}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 className="text-lg font-semibold text-gray-800 border-b pb-2 mb-4">
+              Your Story
+            </h3>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Post Title
+                </label>
+                <input
+                  type="text"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleChange}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Description
+                </label>
+                <textarea
+                  name="content"
+                  rows="4"
+                  value={formData.content}
+                  onChange={handleChange}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none resize-none"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">
+                  Who can see this?
+                </label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer p-2 hover:bg-gray-100 rounded transition">
+                    <input
+                      type="radio"
+                      name="visibility"
+                      value="public"
+                      checked={formData.visibility === "public"}
+                      onChange={handleChange}
+                      className="text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Public</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer p-2 hover:bg-gray-100 rounded transition">
+                    <input
+                      type="radio"
+                      name="visibility"
+                      value="private"
+                      checked={formData.visibility === "private"}
+                      onChange={handleChange}
+                      className="text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <span>Private</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={loading}
+              className={`w-full py-3 px-6 rounded-lg text-white font-bold text-lg transition shadow-md
+                ${
+                  loading
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-emerald-600 hover:bg-emerald-700 hover:shadow-lg"
+                }`}
+            >
+              {loading ? "Logging Hike..." : "Post Hike Log"}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
 }

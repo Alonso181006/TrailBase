@@ -2,164 +2,90 @@ const { autoCommit } = require("oracledb");
 const { withOracleDB } = require("../db/oraclePool");
 
 //Insert
-async function insertPost(postID, postTitle, postContent, visibility, photoAlbumID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `INSERT INTO Post (postID, title, content, visibility, photoAlbumID) 
-        VALUES (:postID, :postTitle, :postContent, :visibility, :photoAlbumID)`,
-            { postID, postTitle, postContent, visibility, photoAlbumID },
-            { autoCommit: true }
-        );
+async function createPost(
+  mail,
+  title,
+  content,
+  visibility,
+  trailName,
+  trailLocation,
+  date,
+  startTime,
+  endTime
+) {
+  return await withOracleDB(async (connection) => {
+    const startTimestamp = `${date} ${startTime}`;
+    const endTimestamp = `${date} ${endTime}`;
 
-        return result.rowsAffected && result.rowsAffected > 0;
-    }).catch((err) => {
-        console.error("Oracle insert error:", err);
-        throw err;
+    const startObj = new Date(startTimestamp);
+    const endObj = new Date(endTimestamp);
+    const durationHours = (endObj - startObj) / 36e5;
 
-    });
-}
+    if (durationHours < 0)
+      throw new Error("End time cannot be before start time.");
 
-async function insertPostForHike(email, hikeID, postID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `INSERT INTO PostForHike (email, hikeID, postID)
-            VALUES (:email, :hikeID, :postID)`,
-            { email, hikeID, postID },
-            { autoCommit: true }
-        );
-        return result.rowsAffected > 0;
-    }).catch((err) => {
-        console.error("Oracle insert error", err);
-        throw err;
-    })
-}
+    const idRes = await connection.execute(`
+      SELECT 
+        (SELECT NVL(MAX(postID), 0) + 1 FROM Post) as newPostID,
+        (SELECT NVL(MAX(hikeID), 0) + 1 FROM Hike) as newHikeID,
+        (SELECT NVL(MAX(photoAlbumID), 0) + 1 FROM PhotoAlbums) as newAlbumID
+      FROM DUAL
+    `);
+    const { NEWPOSTID, NEWHIKEID, NEWALBUMID } = idRes.rows[0];
 
-async function insertTrailOfPost(postID, hikeID) {
-    return await withOracleDB(async (connection) => {
-        const hikeResult = await connection.execute(
-            `SELECT name, location 
-            FROM HIKE
-            WHERE hikeID = :hikeID`,
-            { hikeID }
-        );
+    await connection.execute(
+      `INSERT INTO HikeTime (startTime, endTime, duration)
+       VALUES (
+         TO_TIMESTAMP(:startTs, 'YYYY-MM-DD HH24:MI'), 
+         TO_TIMESTAMP(:endTs, 'YYYY-MM-DD HH24:MI'), 
+         :dur
+       )`,
+      [startTimestamp, endTimestamp, durationHours]
+    );
 
-        if (hikeResult.rows.length === 0) {
-            throw new Error(`Hike ${hikeID} not found`);
-        }
+    await connection.execute(
+      `INSERT INTO PhotoAlbums (photoAlbumID, title, timestamp) 
+       VALUES (:id, :title, SYSDATE)`,
+      [NEWALBUMID, `Album for ${title}`]
+    );
 
-        const [name, location] = hikeResult.rows[0];
+    await connection.execute(
+      `INSERT INTO Post (postID, title, content, visibility, photoAlbumID)
+       VALUES (:id, :title, :content, :vis, :albumId)`,
+      [NEWPOSTID, title, content, visibility, NEWALBUMID]
+    );
 
-        // 2. Insert into TrailOfPost
-        const insertResult = await connection.execute(
-            `INSERT INTO TrailOfPost (postID, name, location)
-            VALUES (:postID, :name, :location)`,
-            { postID, name, location },
-            { autoCommit: true }
-        );
+    await connection.execute(
+      `INSERT INTO Hike (hikeID, startTime, endTime, name, location, distanceCovered)
+       VALUES (
+         :id, 
+         TO_TIMESTAMP(:startTs, 'YYYY-MM-DD HH24:MI'), 
+         TO_TIMESTAMP(:endTs, 'YYYY-MM-DD HH24:MI'), 
+         :name, :loc, :dist
+       )`,
+      {
+        id: NEWHIKEID,
+        startTs: startTimestamp,
+        endTs: endTimestamp,
+        name: trailName,
+        loc: trailLocation,
+        dist: 0,
+      }
+    );
 
-        return insertResult.rowsAffected > 0;
-    }).catch((err) => {
-        console.error("Oracle error:", err);
-        throw err;
-    })
-}
+    await connection.execute(
+      `INSERT INTO PostForHike (email, hikeID, postID)
+       VALUES (:email, :hikeId, :postId)`,
+      [email, NEWHIKEID, NEWPOSTID]
+    );
 
-async function isAlbumUnique(photoAlbumID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT photoAlbumID 
-            FROM POST
-            WHERE photoAlbumID = :photoAlbumID`,
-            { photoAlbumID }
-        );
-
-        return result.rows.length > 0;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
-}
-
-async function isAlbumCreated(photoAlbumID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT photoAlbumID 
-            FROM PhotoAlbums
-            WHERE photoAlbumID = :photoAlbumID`,
-            { photoAlbumID }
-        );
-
-        return result.rows.length > 0;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
-}
-
-async function getAlbums() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT * 
-            FROM PhotoAlbums`
-        );
-        return result.rows;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
-}
-
-async function getLeaderboard() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT u.username, COUNT(p.email) AS post_count
-             FROM PostForHike p
-             JOIN Users u ON p.email = u.email
-             GROUP BY u.username
-             ORDER BY post_count DESC
-             FETCH FIRST 5 ROWS ONLY`
-        );
-        return result.rows;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
-}
-
-async function hasUserPostedHike(email, hikeID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT hikeID 
-            FROM PostForHike
-            WHERE hikeID = :hikeID AND email = :email`,
-            { hikeID, email }
-        );
-
-        return result.rows.length > 0;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
-}
-
-async function isHikeCreated(hikeID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT hikeID 
-            FROM Hike
-            WHERE hikeID = :hikeID`,
-            { hikeID }
-        );
-
-        return result.rows.length > 0;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
+    await connection.commit();
+  }).catch((err) => {
+    console.error("Oracle select error:", err);
+    throw err;
+  });
 }
 
 module.exports = {
-    insertPost, isAlbumUnique, isAlbumCreated,
-    getAlbums, hasUserPostedHike, isHikeCreated, insertPostForHike,
-    insertTrailOfPost, getLeaderboard
-}
+  createPost,
+};
