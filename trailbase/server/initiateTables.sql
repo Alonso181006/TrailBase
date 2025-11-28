@@ -307,4 +307,30 @@ INSERT INTO TrailOfPost VALUES (7, 'Grouse Grind', 'Grouse Mountain');
 INSERT INTO Interactions VALUES (7, 1, 'like', NULL, TIMESTAMP '2025-02-01 11:00:00', 'dhweya@gmail.com');
 INSERT INTO Interacts VALUES ('dhweya@gmail.com', 7);
 
+--Division Query a Completionist, and one that missing one trail
+INSERT INTO Users VALUES ('jane@gmail.com', 'Jane Doe', 'jane123', 'hashedpass123', NULL,  TIMESTAMP '2025-01-05 10:30:00');
+
+--Jane
+INSERT INTO PhotoAlbums VALUES (301, 'Album 301', 'Jane album 301', TIMESTAMP '2025-01-05 10:30:00');
+INSERT INTO PhotoAlbums VALUES (302, 'Album 302', 'Jane album 302', TIMESTAMP '2025-01-05 10:30:00');
+INSERT INTO PhotoAlbums VALUES (303, 'Album 303', 'Jane album 303', TIMESTAMP '2025-01-05 10:30:00');
+INSERT INTO PhotoAlbums VALUES (304, 'Album 304', 'Jane album 304', TIMESTAMP '2025-01-05 10:30:00');
+
+
+INSERT INTO Post VALUES (401, 'Grouse Grind', 'Nice climb', 'public', 301);
+INSERT INTO PostForHike VALUES ('jane@gmail.com', 6, 401);
+INSERT INTO TrailOfPost VALUES (401, 'Grouse Grind', 'Grouse Mountain');
+
+INSERT INTO Post VALUES (402, 'Sea to Sky', 'Beautiful!', 'public', 302);
+INSERT INTO PostForHike VALUES ('jane@gmail.com', 4, 402);
+INSERT INTO TrailOfPost VALUES (402, 'Sea to Sky', 'Whistler');
+
+INSERT INTO Post VALUES (403, 'Twin Falls', 'Cool trail', 'public', 303);
+INSERT INTO PostForHike VALUES ('jane@gmail.com', 3, 403);
+INSERT INTO TrailOfPost VALUES (403, 'Twin Falls', 'Lynn Canyon');
+
+INSERT INTO Post VALUES (404, 'Johnston Canyon', 'Awesome!', 'public', 304);
+INSERT INTO PostForHike VALUES ('jane@gmail.com', 1, 404);
+INSERT INTO TrailOfPost VALUES (404, 'Johnston Canyon', 'Banff');
+
 COMMIT;
