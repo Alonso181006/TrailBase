@@ -17,6 +17,9 @@ router.post("/users/power-users", userController.getPowerUsers);
 router.get("/users/all", userController.getAllUsers);
 
 // get all users with post counts
-router.get("/users/all-with-post-counts", userController.getAllUsersWithPostCounts);
+router.get(
+  "/users/all-with-post-counts",
+  userController.getAllUsersWithPostCounts
+);
 
 module.exports = router;

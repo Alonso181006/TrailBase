@@ -3,7 +3,7 @@ const express = require("express");
 const router = express.Router();
 const trailController = require("../controllers/trailController");
 
-//defines the api endpoint, connect urls to controllers. 
+//defines the api endpoint, connect urls to controllers.
 router.post("/search", trailController.searchTrails);
 
 // get popular trails by minimum hike count
@@ -19,4 +19,3 @@ router.get("/all-with-hike-counts", trailController.getAllTrailsWithCounts);
 router.get("/completionists", trailController.getCompletionists);
 
 module.exports = router;
-
