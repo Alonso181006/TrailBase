@@ -129,7 +129,6 @@ export default function InsertPost({ userData }) {
             setVisibility("public");
             setPhotoAlbumID("");
             setHikeID("");
-            loadLeaderBoard(); // Refresh leaderboard to show updated counts
         } catch (err) {
             setNotification({ message: String(err), type: "error" });
         }
