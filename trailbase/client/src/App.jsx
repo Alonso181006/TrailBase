@@ -60,8 +60,6 @@ function App() {
         <></>
       )}
 
-      <Navbar setIsAuthenticated={true} />
-
       <Routes>
         <Route
           path="/"
@@ -90,7 +88,7 @@ function App() {
         <Route
           path="/trails"
           element={
-            <ProtectedRoute isAuthenticated={true}>
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
               <TrailSearch />
             </ProtectedRoute>
           }
