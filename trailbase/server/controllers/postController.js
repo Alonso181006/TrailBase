@@ -14,25 +14,12 @@ async function createPost(req, res) {
       endTime,
     } = req.body;
 
-    await postService.createPost(
-      email,
-      title,
-      content,
-      visibility,
-      trailName,
-      trailLocation,
-      date,
-      startTime,
-      endTime
-    );
+    const result = await postService.createPost(req.body);
 
-    res.json({
-      success: true,
-    });
+    res.status(200).json(result);
   } catch (err) {
-    console.error(err);
-    await connection.rollback();
-    res.status(500).json({ error: err.message });
+    console.error("Error inserting post into database:", err);
+    res.status(500).json({ success: false, error: err.message });
   }
 }
 
