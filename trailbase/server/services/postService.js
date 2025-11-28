@@ -220,14 +220,16 @@ async function removeLike(email, postID) {
 
 async function getLeaderboard() {
   return await withOracleDB(async (connection) => {
-    const result = await connection.execute(
-      `SELECT u.username, COUNT(p.email) AS post_count
-             FROM PostForHike p
-             JOIN Users u ON p.email = u.email
-             GROUP BY u.username
-             ORDER BY post_count DESC
-             FETCH FIRST 5 ROWS ONLY`
-    );
+    const result = await connection.execute(`
+      SELECT u.username, COUNT(pfh.postID) as post_count
+      FROM Users u
+      JOIN PostForHike pfh ON u.email = pfh.email
+      JOIN Post p ON pfh.postID = p.postID
+      WHERE p.visibility = 'public'
+      GROUP BY u.username
+      ORDER BY post_count DESC
+      FETCH FIRST 5 ROWS ONLY
+    `);
     return result.rows;
   }).catch((err) => {
     console.error("Oracle select error:", err);
