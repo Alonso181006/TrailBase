@@ -124,10 +124,11 @@ CREATE TABLE Interactions (
     interactionID INT,
     type VARCHAR2(20) CHECK (type IN ('comment', 'like', 'love', 'celebrate')),
     content VARCHAR2(1000),
-    timestamp TIMESTAMP NOT NULL,
+    timestamp TIMESTAMP DEFAULT SYSDATE NOT NULL,
+    email VARCHAR2(100),
     PRIMARY KEY (postID, interactionID),
-    FOREIGN KEY (postID) REFERENCES Post(postID)
-        ON DELETE CASCADE          -- If post is deleted, delete all its interactions.
+    FOREIGN KEY (postID) REFERENCES Post(postID) ON DELETE CASCADE, -- If post is deleted, delete all its interactions.
+    FOREIGN KEY (email) REFERENCES Users(email) ON DELETE CASCADE   -- If user is deleted, delete all its interactions.
 );
 
 CREATE TABLE Photo (
@@ -258,14 +259,14 @@ INSERT INTO ScenicTrail VALUES ('Twin Falls', 'Lynn Canyon', 3, 'Summer', 'Water
 INSERT INTO ScenicTrail VALUES ('Stawamus Chief', 'Squamish', 5, 'Summer', 'Summit cliffs');
 INSERT INTO ScenicTrail VALUES ('Grouse Grind', 'Grouse Mountain', 4, 'Fall', 'City overlook');
 
-INSERT INTO Interactions VALUES (1, 1, 'comment', 'Looks amazing!', TIMESTAMP '2025-01-05 11:00:00');
-INSERT INTO Interactions VALUES (1, 2, 'like', NULL, TIMESTAMP '2025-01-05 11:01:00');
-INSERT INTO Interactions VALUES (2, 1, 'comment', 'Great second post!', TIMESTAMP '2025-01-15 12:00:00');
-INSERT INTO Interactions VALUES (2, 2, 'love', NULL, TIMESTAMP '2025-01-15 12:05:00');
-INSERT INTO Interactions VALUES (3, 1, 'love', NULL, TIMESTAMP '2025-03-10 14:00:00');
-INSERT INTO Interactions VALUES (4, 1, 'comment', 'Been there too!', TIMESTAMP '2025-05-02 12:00:00');
-INSERT INTO Interactions VALUES (5, 1, 'celebrate', NULL, TIMESTAMP '2025-07-14 13:00:00');
-INSERT INTO Interactions VALUES (6, 1, 'like', NULL, TIMESTAMP '2025-09-01 14:00:00');
+INSERT INTO Interactions VALUES (1, 1, 'comment', 'Looks amazing!', TIMESTAMP '2025-01-05 11:00:00', 'alonso@gmail.com');
+INSERT INTO Interactions VALUES (1, 2, 'like', NULL, TIMESTAMP '2025-01-05 11:01:00', 'david@gmail.com');
+INSERT INTO Interactions VALUES (2, 1, 'comment', 'Great second post!', TIMESTAMP '2025-01-15 12:00:00', 'emma@gmail.com');
+INSERT INTO Interactions VALUES (2, 2, 'love', NULL, TIMESTAMP '2025-01-15 12:05:00', 'sarah@gmail.com');
+INSERT INTO Interactions VALUES (3, 1, 'love', NULL, TIMESTAMP '2025-03-10 14:00:00', 'dhweya@gmail.com');
+INSERT INTO Interactions VALUES (4, 1, 'comment', 'Been there too!', TIMESTAMP '2025-05-02 12:00:00', 'dhweya@gmail.com');
+INSERT INTO Interactions VALUES (5, 1, 'celebrate', NULL, TIMESTAMP '2025-07-14 13:00:00', 'david@gmail.com');
+INSERT INTO Interactions VALUES (6, 1, 'like', NULL, TIMESTAMP '2025-09-01 14:00:00', 'alonso@gmail.com');
 
 INSERT INTO PostForHike VALUES ('dhweya@gmail.com', 1, 1);
 INSERT INTO PostForHike VALUES ('dhweya@gmail.com', 2, 2);

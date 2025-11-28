@@ -6,12 +6,13 @@ function ResetButton({ resetApp }) {
         fixed bottom-6 left-6
         w-14 h-14
         rounded-full
-        bg-blue-500 text-white
+        bg-stone-700 text-white
         flex items-center justify-center
         shadow-lg
-        hover:bg-blue-600
+        hover:bg-stone-800
         active:scale-95
         transition
+        z-50
       "
     >
       <svg

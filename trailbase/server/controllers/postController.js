@@ -1,119 +1,88 @@
 const postService = require("../services/postService");
 
-async function insertPost(req, res) {
-    try {
-        const { postID, postTitle, postContent, visibility, photoAlbumID, email, hikeID } = req.body;
-    
-        if (!postID || !photoAlbumID) {
-          return res.status(400).json({ success: false, error: "PostID and PhotoAlbumID required"});
-        }
-        
-        await postService.insertPost(postID, postTitle, postContent, visibility, photoAlbumID);
-        await postService.insertPostForHike(email, hikeID, postID);
-        await postService.insertTrailOfPost(postID, hikeID);
+async function createPost(req, res) {
+  try {
+    const result = await postService.createPost(req.body);
 
-        res.json({
-          success: true,
-        });
-      } catch (err) {
-        console.error("Error inserting post into database:", err);
-        res.status(500).json({ success: false, error: err.message });
+    res.status(200).json(result);
+  } catch (err) {
+    console.error("Error inserting post into database:", err);
+    res.status(500).json({ success: false, error: err.message });
+  }
+}
+
+async function getGlobalFeed(req, res) {
+  const { email } = req.query;
+  try {
+    const posts = await postService.getFeed(email, "feed");
+    res.json({ posts });
+  } catch (err) {
+    console.error("Feed Error:", err);
+    res.status(500).json({ error: "Failed to fetch feed" });
+  }
+}
+
+async function getDashboard(req, res) {
+  const { email } = req.query;
+  try {
+    const posts = await postService.getFeed(email, "dashboard");
+    res.json({ posts });
+  } catch (err) {
+    console.error("Dashboard Error:", err);
+    res.status(500).json({ error: "Failed to fetch dashboard" });
+  }
+}
+
+async function likePost(req, res) {
+  const { email, postID } = req.body;
+  try {
+    await postService.addInteraction(email, postID, "like");
+    res.json({ success: true });
+  } catch (err) {
+    // handle duplicates
+    if (err.message && err.message.includes("ORA-00001")) {
+      return res.json({ success: true });
     }
+    res.status(500).json({ error: err.message });
+  }
 }
 
-
-async function isAlbumAvail(req, res) {
-    try {
-        const {photoAlbumID} = req.body;
-    
-        if (!photoAlbumID) {
-          return res.status(400).json({ success: false, error: "PhotoAlbumID required"});
-        }
-
-        const albumExists = await postService.isAlbumCreated(photoAlbumID);
-
-        if (!albumExists) {
-            return res.status(400).json({
-                success: false,
-                error: "PhotoAlbumID does not exist"
-            });
-        }
-        
-        const albumAlreadyUsed = await postService.isAlbumUnique(photoAlbumID);
-
-        if (albumAlreadyUsed) {
-            return res.status(400).json({
-                success: false,
-                error: "PhotoAlbumID already used"
-            });
-        }
-      
-        return res.json({
-            success: true,
-            message: "PhotoAlbumID is available"
-        });
-
-      } catch (err) {
-        console.error("Error inserting post into database:", err);
-        res.status(500).json({ success: false, error: err.message });
-      }
+async function unlikePost(req, res) {
+  const { email, postID } = req.body;
+  try {
+    await postService.removeLike(email, postID);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 }
 
-async function isHikeAvail(req, res){
-    try {
-        const {email, hikeID} = req.body;
-        
-        if (!email || !hikeID) {
-            return res.status(400).json({ success: false, error: "Email & HikeID required"});
-        }
-
-        const hikeExists = await postService.isHikeCreated(hikeID);
-
-        if (!hikeExists) {
-            return res.status(400).json({
-                success: false,
-                error: "Hike does not exist"
-            });
-        }
-
-        const hikeAlreadyUsed = await postService.hasUserPostedHike(email, hikeID);
-
-        if (hikeAlreadyUsed) {
-            return res.status(400).json({
-                success: false,
-                error: "Hike already used"
-            });
-        }
-
-        return res.json({
-            success: true,
-            message: "Hike is available"
-        });
-
-    } catch (err) {
-        console.error("Error inserting post into database:", err);
-        res.status(500).json({ success: false, error: err.message });
-    }
+async function addComment(req, res) {
+  const { email, postID, content } = req.body;
+  try {
+    await postService.addInteraction(email, postID, "comment", content);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 }
 
-async function getAlbums(req, res) {
-    try {
-      const albums = await postService.getAlbums();
-      res.json({ albums: albums });
-    } catch (err) {
-      console.error("Get albums error:", err);
-      res.status(500).json({ error: "Failed to fetch albums" });
-    }
+async function getComments(req, res) {
+  const { postID } = req.params;
+  try {
+    const comments = await postService.getComments(postID);
+    res.json({ comments });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
 }
 
-async function getLeaderboard(req, res) {
-    try {
-      const rows = await postService.getLeaderboard();
-      res.json({ rows: rows });
-    } catch (err) {
-      console.error("Get leaderboard error:", err);
-      res.status(500).json({ error: "Failed to fetch leaderboard" });
-    }
-}
-
-module.exports = {insertPost, isAlbumAvail, getAlbums, isHikeAvail, getLeaderboard};
+module.exports = {
+  createPost,
+  getGlobalFeed,
+  getDashboard,
+  likePost,
+  unlikePost,
+  addComment,
+  getComments,
+};

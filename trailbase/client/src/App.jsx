@@ -13,11 +13,11 @@ import TrailSearch from "./pages/TrailSearch";
 import InsertPost from "./pages/InsertPost";
 import UsersByTrail from "./pages/UsersByTrail";
 import Hikes from "./pages/Hikes";
-import PopularTrails from "./pages/PopularTrails";
-import PowerUsers from "./pages/PowerUsers";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
 import ResetButton from "./components/ResetButton";
+import Community from "./pages/Community";
+import Feed from "./pages/Feed";
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(
@@ -50,7 +50,6 @@ function App() {
     setIsAuthenticated(false);
     setUserData(null);
     resetTable();
-    <Navigate to="/" replace />;
   };
 
   return (
@@ -62,14 +61,17 @@ function App() {
       )}
 
       <Routes>
-        {/* Public Routes */}
         <Route
           path="/"
           element={
-            <Home
-              setIsAuthenticated={setIsAuthenticated}
-              setUserData={setUserData}
-            />
+            isAuthenticated ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Home
+                setIsAuthenticated={setIsAuthenticated}
+                setUserData={setUserData}
+              />
+            )
           }
         />
 
@@ -79,6 +81,15 @@ function App() {
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <Dashboard userData={userData} />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/feed"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <Feed userData={userData} />
             </ProtectedRoute>
           }
         />
@@ -96,7 +107,7 @@ function App() {
           path="/post"
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <InsertPost userData={userData}/>
+              <InsertPost userData={userData} />
             </ProtectedRoute>
           }
         />
@@ -120,28 +131,19 @@ function App() {
         />
 
         <Route
-          path="/popular-trails"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <PopularTrails />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/power-users"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <PowerUsers />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
           path="/profile"
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <Profile userData={userData} />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/community"
+          element={
+            <ProtectedRoute isAuthenticated={isAuthenticated}>
+              <Community />{" "}
             </ProtectedRoute>
           }
         />

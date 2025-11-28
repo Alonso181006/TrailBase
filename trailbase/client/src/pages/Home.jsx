@@ -27,7 +27,6 @@ function Home({ setUserData, setIsAuthenticated }) {
       setErrorMessage("User not found — create an account below!");
       setIsSignUp(true);
     } else {
-      alert(JSON.stringify(data.info, null, 2));
       setUserData(data.info);
       setIsAuthenticated(true);
       navigate("/dashboard");
@@ -55,100 +54,134 @@ function Home({ setUserData, setIsAuthenticated }) {
       setErrorMessage("Account creation failed. Try again.");
       return;
     }
-    alert(JSON.stringify(data.info, null, 2));
 
     setUserData(data.info);
-
     setIsAuthenticated(true);
     navigate("/dashboard");
   }
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center">
-      <div className="w-full max-w-md p-8 space-y-6">
-        <h1 className="text-3xl font-bold text-center text-blue-900">
-          {isSignUp ? "Create Account" : "Welcome Back"}
-        </h1>
-        {errorMessage && (
-          <p className="text-center text-sm text-red-500 mt-2">
-            {errorMessage}
-          </p>
-        )}
-        <p className="text-center text-gray-500">
-          {isSignUp
-            ? "Sign up to get started with Trailbase"
-            : "Log in to access your dashboard"}
-        </p>
+    <div className="min-h-screen flex bg-stone-50">
+      <div className="hidden lg:block relative w-0 flex-1">
+        <img
+          className="absolute inset-0 h-full w-full object-cover"
+          src="https://pintsizepilot.com/wp-content/uploads/2020/06/IMG_1423.jpeg"
+        />
+      </div>
+      <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-stone-100 z-10 shadow-xl lg:shadow-none lg:w-1/2">
+        <div className="mx-auto w-full max-w-sm lg:w-96">
+          <div className="text-center lg:text-left">
+            <h1 className="text-4xl font-extrabold text-emerald-900 tracking-tight">
+              Trailbase
+            </h1>
+            <h2 className="mt-6 text-3xl font-bold text-stone-900">
+              {isSignUp ? "Start your adventure" : "Welcome back, Hiker"}
+            </h2>
+            <p className="mt-2 text-sm text-stone-600">
+              {isSignUp
+                ? "Join the community and track every step."
+                : "Log in to view your community and latest trails."}
+            </p>
+          </div>
 
-        <form
-          key={isSignUp ? "signup-form" : "login-form"}
-          onSubmit={isSignUp ? createUser : handleLogin}
-          className="space-y-4"
-        >
-          {isSignUp ? (
-            <>
-              <input
-                name="email"
-                type="email"
-                placeholder="Email"
-                required
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                name="username"
-                type="text"
-                placeholder="Username"
-                required
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                name="password"
-                type="password"
-                placeholder="Password"
-                required
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
-            </>
-          ) : (
-            <>
-              <input
-                name="identifier"
-                type="text"
-                placeholder="Username"
-                required
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
-              <input
-                name="password"
-                type="password"
-                placeholder="Password"
-                required
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              />
-            </>
-          )}
+          <div className="mt-8">
+            {errorMessage && (
+              <div className="mb-4 bg-red-50 border-l-4 border-red-500 p-4">
+                <p className="text-sm text-red-700">{errorMessage}</p>
+              </div>
+            )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full py-3 bg-blue-700 hover:bg-blue-800 text-white font-semibold rounded-lg transition duration-200 disabled:opacity-50"
-          >
-            {loading ? "Please wait..." : isSignUp ? "Sign Up" : "Log In"}
-          </button>
-        </form>
+            <form
+              key={isSignUp ? "signup-form" : "login-form"}
+              onSubmit={isSignUp ? createUser : handleLogin}
+              className="space-y-6"
+            >
+              {isSignUp && (
+                <div>
+                  <label className="block text-sm font-medium text-stone-700">
+                    Email address
+                  </label>
+                  <div className="mt-1">
+                    <input
+                      name="email"
+                      type="email"
+                      required
+                      className="appearance-none block w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm placeholder-stone-400 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                    />
+                  </div>
+                </div>
+              )}
 
-        <div className="text-center">
-          <button
-            onClick={() => {
-              setIsSignUp(!isSignUp);
-              setErrorMessage("");
-            }}
-            className="text-blue-800 hover:underline mt-3"
-          >
-            {isSignUp
-              ? "Already have an account? Log in"
-              : "Don't have an account? Sign up"}
-          </button>
+              <div>
+                <label className="block text-sm font-medium text-stone-700">
+                  {isSignUp ? "Username" : "Username / Email"}
+                </label>
+                <div className="mt-1">
+                  <input
+                    name={isSignUp ? "username" : "identifier"}
+                    type="text"
+                    required
+                    className="appearance-none block w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm placeholder-stone-400 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-stone-700">
+                  Password
+                </label>
+                <div className="mt-1">
+                  <input
+                    name="password"
+                    type="password"
+                    required
+                    className="appearance-none block w-full px-3 py-2 border border-stone-300 rounded-md shadow-sm placeholder-stone-400 focus:outline-none focus:ring-emerald-500 focus:border-emerald-500 sm:text-sm"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-emerald-700 hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {loading
+                    ? "Loading..."
+                    : isSignUp
+                    ? "Create Account"
+                    : "Sign In"}
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-6">
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-stone-300" />
+                </div>
+                <div className="relative flex justify-center text-sm">
+                  <span className="px-2 bg-stone-100 text-stone-500">
+                    {isSignUp
+                      ? "Already have an account?"
+                      : "New to Trailbase?"}
+                  </span>
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <button
+                  onClick={() => {
+                    setIsSignUp(!isSignUp);
+                    setErrorMessage("");
+                  }}
+                  className="w-full flex justify-center py-2 px-4 border border-stone-300 rounded-md shadow-sm text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors cursor-pointer"
+                >
+                  {isSignUp ? "Log in instead" : "Create a new account"}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

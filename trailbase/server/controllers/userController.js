@@ -4,7 +4,7 @@ async function getAllUsersWithPostCounts(req, res) {
     const users = await userService.getAllUsersWithPostCounts();
     res.json({ success: true, users });
   } catch (err) {
-    console.error('Error fetching all users with post counts:', err);
+    console.error("Error fetching all users with post counts:", err);
     res.status(500).json({ success: false, error: err.message });
   }
 }
@@ -45,7 +45,7 @@ async function getUser(req, res) {
 
 async function updateUser(req, res) {
   const { email, username, name, password, pfpURL } = req.body;
-  const updateResult = await appService.updateUser(
+  const updateResult = await userService.updateUser(
     username,
     name,
     password,
@@ -69,9 +69,13 @@ async function getPowerUsers(req, res) {
     console.error("error fetching power users:", err);
     // error handling
     if (err.statusCode) {
-      return res.status(err.statusCode).json({ success: false, error: err.message });
+      return res
+        .status(err.statusCode)
+        .json({ success: false, error: err.message });
     }
-    res.status(500).json({ success: false, error: "failed to fetch power users" });
+    res
+      .status(500)
+      .json({ success: false, error: "failed to fetch power users" });
   }
 }
 
@@ -81,16 +85,15 @@ async function getAllUsers(req, res) {
     const users = await userService.getAllUsers();
     res.json({ success: true, users });
   } catch (err) {
-    console.error('error fetching all users:', err);
+    console.error("Error fetching all users:", err);
     res.status(500).json({ success: false, error: err.message });
   }
 }
 
-
-module.exports = { 
-  authUser, 
-  createUser, 
-  getUser, 
+module.exports = {
+  authUser,
+  createUser,
+  getUser,
   updateUser,
   getPowerUsers,
   getAllUsers,

@@ -24,11 +24,11 @@ app.use(express.json()); // Parse incoming JSON payloads
 // mount the router
 app.use("/api", require("./routes/userRoutes"));
 app.use("/api", require("./routes/dbRoutes"));
-app.use("/api", require("./routes/demoRoutes"));
 app.use("/api/trails", require("./routes/trailRoutes"));
 app.use("/api/hikes", require("./routes/hikeRoutes"));
 app.use("/api/post", require("./routes/postRoutes"));
-
+app.use("/api/feed", require("./routes/feedRoutes"));
+app.use("/api/interactions", require("./routes/interactionRoutes"));
 
 app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));

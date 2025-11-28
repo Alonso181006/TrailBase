@@ -1,165 +1,185 @@
-const { autoCommit } = require("oracledb");
+const oracledb = require("oracledb");
 const { withOracleDB } = require("../db/oraclePool");
 
-//Insert
-async function insertPost(postID, postTitle, postContent, visibility, photoAlbumID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `INSERT INTO Post (postID, title, content, visibility, photoAlbumID) 
-        VALUES (:postID, :postTitle, :postContent, :visibility, :photoAlbumID)`,
-            { postID, postTitle, postContent, visibility, photoAlbumID },
-            { autoCommit: true }
-        );
-
-        return result.rowsAffected && result.rowsAffected > 0;
-    }).catch((err) => {
-        console.error("Oracle insert error:", err);
-        throw err;
-
-    });
+function mapPostRows(rows) {
+  return rows.map((row) => ({
+    postID: row[0],
+    title: row[1],
+    content: row[2],
+    username: row[3],
+    pfpURL: row[4],
+    trailName: row[5],
+    hikeDate: row[6],
+    likeCount: row[7],
+    commentCount: row[8],
+    isLiked: row[9] === 1,
+    currentUserEmail: row[10],
+  }));
 }
 
-async function insertPostForHike(email, hikeID, postID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `INSERT INTO PostForHike (email, hikeID, postID)
-            VALUES (:email, :hikeID, :postID)`,
-            { email, hikeID, postID },
-            { autoCommit: true }
-        );
-        return result.rowsAffected > 0;
-    }).catch((err) => {
-        console.error("Oracle insert error", err);
-        throw err;
-    })
-}
+async function createPost(data) {
+  const {
+    email,
+    title,
+    content,
+    visibility,
+    trailName,
+    trailLocation,
+    date,
+    startTime,
+    endTime,
+  } = data;
 
-async function insertTrailOfPost(postID, hikeID) {
-    return await withOracleDB(async (connection) => {
-        const hikeResult = await connection.execute(
-            `SELECT name, location 
-            FROM HIKE
-            WHERE hikeID = :hikeID`,
-            { hikeID }
-        );
+  return await withOracleDB(async (connection) => {
+    try {
+      const startTimestamp = `${date} ${startTime}`;
+      const endTimestamp = `${date} ${endTime}`;
+      const startObj = new Date(startTimestamp);
+      const endObj = new Date(endTimestamp);
+      const durationHours = (endObj - startObj) / 36e5;
 
-        if (hikeResult.rows.length === 0) {
-            throw new Error(`Hike ${hikeID} not found`);
+      const idRes = await connection.execute(`
+        SELECT 
+            (SELECT NVL(MAX(postID), 0) + 1 FROM Post),
+            (SELECT NVL(MAX(hikeID), 0) + 1 FROM Hike),
+            (SELECT NVL(MAX(photoAlbumID), 0) + 1 FROM PhotoAlbums)
+        FROM DUAL`);
+
+      const newPostID = idRes.rows[0][0];
+      const newHikeID = idRes.rows[0][1];
+      const newAlbumID = idRes.rows[0][2];
+
+      console.log("Generated IDs:", { newPostID, newHikeID, newAlbumID });
+
+      await connection.execute(
+        `INSERT INTO HikeTime (startTime, endTime, duration) 
+                 VALUES (TO_TIMESTAMP(:s, 'YYYY-MM-DD HH24:MI'), TO_TIMESTAMP(:e, 'YYYY-MM-DD HH24:MI'), :d)`,
+        [startTimestamp, endTimestamp, durationHours]
+      );
+
+      await connection.execute(
+        `INSERT INTO PhotoAlbums (photoAlbumID, title, timestamp) 
+                 VALUES (:id, :title, SYSDATE)`,
+        [newAlbumID, `Album for ${title}`]
+      );
+
+      await connection.execute(
+        `INSERT INTO Post (postID, title, content, visibility, photoAlbumID)
+                 VALUES (:id, :title, :content, :vis, :aid)`,
+        [newPostID, title, content, visibility, newAlbumID]
+      );
+
+      await connection.execute(
+        `INSERT INTO Hike (hikeID, startTime, endTime, name, location, distanceCovered)
+                 VALUES (:id, TO_TIMESTAMP(:s, 'YYYY-MM-DD HH24:MI'), TO_TIMESTAMP(:e, 'YYYY-MM-DD HH24:MI'), :name, :loc, 0)`,
+        [newHikeID, startTimestamp, endTimestamp, trailName, trailLocation]
+      );
+
+      await connection.execute(
+        `INSERT INTO PostForHike (email, hikeID, postID) 
+                 VALUES (:email, :hid, :pid)`,
+        [email, newHikeID, newPostID]
+      );
+
+      await connection.commit();
+
+      return { success: true, postID: newPostID };
+    } catch (err) {
+      if (connection) {
+        try {
+          await connection.rollback();
+        } catch (e) {
+          console.error("Rollback failed", e);
         }
-
-        const [name, location] = hikeResult.rows[0];
-
-        // 2. Insert into TrailOfPost
-        const insertResult = await connection.execute(
-            `INSERT INTO TrailOfPost (postID, name, location)
-            VALUES (:postID, :name, :location)`,
-            { postID, name, location },
-            { autoCommit: true }
-        );
-
-        return insertResult.rowsAffected > 0;
-    }).catch((err) => {
-        console.error("Oracle error:", err);
-        throw err;
-    })
+      }
+      throw err;
+    }
+  });
 }
 
-async function isAlbumUnique(photoAlbumID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT photoAlbumID 
-            FROM POST
-            WHERE photoAlbumID = :photoAlbumID`,
-            { photoAlbumID }
-        );
+async function getFeed(currentUserEmail, type) {
+  return await withOracleDB(async (connection) => {
+    let sql = `
+        SELECT 
+            p.postID, p.title, p.content, 
+            u.username, u.pfpURL, 
+            h.name as trailName, 
+            TO_CHAR(h.endTime, 'YYYY-MM-DD') as hikeDate,
+            (SELECT COUNT(*) FROM Interactions i WHERE i.postID = p.postID AND i.type = 'like') as likeCount,
+            (SELECT COUNT(*) FROM Interactions i WHERE i.postID = p.postID AND i.type = 'comment') as commentCount,
+            (SELECT COUNT(*) FROM Interactions i WHERE i.postID = p.postID AND i.type = 'like' AND i.email = :email) as isLiked,
+            pfh.email as authorEmail
+        FROM Post p
+        JOIN PostForHike pfh ON p.postID = pfh.postID
+        JOIN Users u ON pfh.email = u.email
+        JOIN Hike h ON pfh.hikeID = h.hikeID
+    `;
 
-        return result.rows.length > 0;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
+    if (type === "dashboard") {
+      sql += ` WHERE pfh.email = :email`;
+    } else {
+      sql += ` WHERE p.visibility = 'public' OR pfh.email = :email`;
+    }
+
+    sql += ` ORDER BY p.postID DESC`;
+
+    const result = await connection.execute(sql, { email: currentUserEmail });
+    return mapPostRows(result.rows);
+  });
 }
 
-async function isAlbumCreated(photoAlbumID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT photoAlbumID 
-            FROM PhotoAlbums
-            WHERE photoAlbumID = :photoAlbumID`,
-            { photoAlbumID }
-        );
-
-        return result.rows.length > 0;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
+async function getComments(postID) {
+  return await withOracleDB(async (connection) => {
+    const sql = `
+            SELECT i.content, u.username, u.pfpURL
+            FROM Interactions i
+            JOIN Users u ON i.email = u.email
+            WHERE i.postID = :pid AND i.type = 'comment'
+            ORDER BY i.timestamp ASC
+        `;
+    const result = await connection.execute(sql, [postID]);
+    return result.rows.map((r) => ({
+      content: r[0],
+      username: r[1],
+      pfpURL: r[2],
+    }));
+  });
 }
 
-async function getAlbums() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT * 
-            FROM PhotoAlbums`
-        );
-        return result.rows;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
+async function addInteraction(email, postID, type, content = null) {
+  return await withOracleDB(async (connection) => {
+    const idRes = await connection.execute(
+      `SELECT NVL(MAX(interactionID), 0) + 1 FROM Interactions WHERE postID = :pid`,
+      [postID]
+    );
+    const newID = idRes.rows[0][0];
+
+    await connection.execute(
+      `INSERT INTO Interactions (postID, interactionID, type, content, timestamp, email)
+             VALUES (:pid, :iid, :type, :content, SYSDATE, :email)`,
+      { pid: postID, iid: newID, type, content, email }
+    );
+
+    await connection.commit();
+    return { success: true };
+  });
 }
 
-async function getLeaderboard() {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT u.username, COUNT(p.email) AS post_count
-             FROM PostForHike p
-             JOIN Users u ON p.email = u.email
-             GROUP BY u.username
-             ORDER BY post_count DESC
-             FETCH FIRST 5 ROWS ONLY`
-        );
-        return result.rows;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
-}
-
-async function hasUserPostedHike(email, hikeID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT hikeID 
-            FROM PostForHike
-            WHERE hikeID = :hikeID AND email = :email`,
-            { hikeID, email }
-        );
-
-        return result.rows.length > 0;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
-}
-
-async function isHikeCreated(hikeID) {
-    return await withOracleDB(async (connection) => {
-        const result = await connection.execute(
-            `SELECT hikeID 
-            FROM Hike
-            WHERE hikeID = :hikeID`,
-            { hikeID }
-        );
-
-        return result.rows.length > 0;
-    }).catch((err) => {
-        console.error("Oracle select error:", err);
-        throw err;
-    });
+async function removeLike(email, postID) {
+  return await withOracleDB(async (connection) => {
+    await connection.execute(
+      `DELETE FROM Interactions WHERE postID = :pid AND type = 'like' AND email = :email`,
+      { pid: postID, email }
+    );
+    await connection.commit();
+    return { success: true };
+  });
 }
 
 module.exports = {
-    insertPost, isAlbumUnique, isAlbumCreated,
-    getAlbums, hasUserPostedHike, isHikeCreated, insertPostForHike,
-    insertTrailOfPost, getLeaderboard
-}
+  createPost,
+  getFeed,
+  getComments,
+  addInteraction,
+  removeLike,
+};
