@@ -6,6 +6,14 @@ export default function CreatePost({ userData }) {
   const { notify } = useNotification();
   const navigate = useNavigate();
 
+  const now = new Date();
+  const currentLocalYear = now.getFullYear();
+  const currentLocalMonth = String(now.getMonth() + 1).padStart(2, "0");
+  const currentLocalDay = String(now.getDate()).padStart(2, "0");
+
+  const todayString = `${currentLocalYear}-${currentLocalMonth}-${currentLocalDay}`;
+  const currentTimeString = now.toTimeString().slice(0, 5);
+
   const [formData, setFormData] = useState({
     title: "",
     content: "",
@@ -51,6 +59,22 @@ export default function CreatePost({ userData }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const selectedStartDateTime = new Date(
+      `${formData.date}T${formData.startTime}`
+    );
+    const selectedEndDateTime = new Date(
+      `${formData.date}T${formData.endTime}`
+    );
+    const currentDateTime = new Date();
+
+    if (
+      selectedStartDateTime > currentDateTime ||
+      selectedEndDateTime > currentDateTime
+    ) {
+      notify("error", "You cannot log a hike in the future!");
+      return;
+    }
 
     if (!userData) {
       notify("error", "You must be logged in.");
@@ -136,6 +160,7 @@ export default function CreatePost({ userData }) {
                 <input
                   type="date"
                   name="date"
+                  max={todayString}
                   value={formData.date}
                   onChange={handleChange}
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
@@ -157,6 +182,11 @@ export default function CreatePost({ userData }) {
                 <input
                   type="time"
                   name="startTime"
+                  max={
+                    formData.date === todayString
+                      ? currentTimeString
+                      : undefined
+                  }
                   value={formData.startTime}
                   onChange={handleChange}
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
@@ -171,6 +201,11 @@ export default function CreatePost({ userData }) {
                 <input
                   type="time"
                   name="endTime"
+                  max={
+                    formData.date === todayString
+                      ? currentTimeString
+                      : undefined
+                  }
                   value={formData.endTime}
                   onChange={handleChange}
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
