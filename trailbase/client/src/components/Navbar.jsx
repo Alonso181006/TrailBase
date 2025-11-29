@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 
-function Navbar({ setIsAuthenticated }) {
+function Navbar({ setIsAuthenticated, userData }) {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const dropdownRef = useRef(null);
   const location = useLocation();
@@ -26,6 +26,10 @@ function Navbar({ setIsAuthenticated }) {
     `font-medium transition ${
       isActive(path) ? "text-white" : "text-emerald-200 hover:text-white"
     }`;
+
+  const defaultPfp =
+    "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg";
+  const userPfp = userData?.profilePicture || userData?.image || defaultPfp;
 
   return (
     <nav className="bg-emerald-900 shadow-lg sticky top-0 z-50">
@@ -68,7 +72,7 @@ function Navbar({ setIsAuthenticated }) {
             >
               <div className="w-9 h-9 rounded-full border-2 border-emerald-600 bg-emerald-700 hover:border-emerald-400 transition overflow-hidden">
                 <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg"
+                  src={userPfp}
                   alt="Profile"
                   className="w-full h-full object-cover cursor-pointer"
                 />

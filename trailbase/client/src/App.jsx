@@ -67,7 +67,7 @@ function AppContent() {
   return (
     <Router>
       {isAuthenticated ? (
-        <Navbar setIsAuthenticated={setIsAuthenticated} />
+        <Navbar setIsAuthenticated={setIsAuthenticated} userData={userData} />
       ) : null}
 
       <Routes>
@@ -135,7 +135,7 @@ function AppContent() {
           path="/profile"
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <Profile userData={userData} />
+              <Profile userData={userData} setUserData={setUserData} />
             </ProtectedRoute>
           }
         />

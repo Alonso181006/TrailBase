@@ -115,7 +115,10 @@ export default function PostCard({ post, currentUser, onDelete }) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center space-x-3">
           <img
-            src={post.pfpURL || "/default-pfp.png"}
+            src={
+              post.pfpURL ||
+              "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg"
+            }
             alt="avatar"
             className="w-10 h-10 rounded-full object-cover border border-gray-200"
           />

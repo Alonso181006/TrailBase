@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNotification } from "../components/NotificationContext";
 
-function Profile({ userData }) {
+function Profile({ userData, setUserData }) {
   const { notify } = useNotification();
   const [preview, setPreview] = useState("");
   const [formData, setFormData] = useState({
@@ -98,6 +98,14 @@ function Profile({ userData }) {
       const data = await res.json();
       if (data.success) {
         notify("success", "Profile updated successfully!");
+
+        setUserData((prev) => ({
+          ...prev,
+          ...formData,
+          pfpURL: finalPfpURL,
+          profilePicture: finalPfpURL,
+        }));
+
         setFormData((prev) => ({ ...prev, pfpURL: finalPfpURL }));
         setPreview("");
         setFile(null);
