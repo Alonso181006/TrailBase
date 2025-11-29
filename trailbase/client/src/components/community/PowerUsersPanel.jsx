@@ -1,8 +1,10 @@
 import React, { useState } from "react";
+import { useNotification } from "../NotificationContext";
 
 export default function PowerUsersPanel() {
+  const { notify } = useNotification();
+
   const [users, setUsers] = useState([]);
-  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [minPosts, setMinPosts] = useState("");
   const [mode, setMode] = useState("aboveAvg");
@@ -10,7 +12,6 @@ export default function PowerUsersPanel() {
 
   async function onSubmit(e) {
     e?.preventDefault();
-    setError(null);
     setLoading(true);
 
     try {
@@ -30,8 +31,10 @@ export default function PowerUsersPanel() {
 
       setUsers(data.users || []);
       setViewMode("search");
+      notify("success", "Power users loaded!");
     } catch (err) {
-      setError(String(err));
+      console.error(err);
+      notify("error", String(err));
       setUsers([]);
     } finally {
       setLoading(false);
@@ -39,7 +42,6 @@ export default function PowerUsersPanel() {
   }
 
   async function fetchAllUsersWithCounts() {
-    setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/users/all-with-post-counts");
@@ -47,8 +49,10 @@ export default function PowerUsersPanel() {
       if (!res.ok) throw new Error(data.error || "Failed to load users");
       setUsers(data.users || []);
       setViewMode("all");
+      notify("success", "Displaying all users!");
     } catch (err) {
-      setError(String(err));
+      console.error(err);
+      notify("error", String(err));
       setUsers([]);
     } finally {
       setLoading(false);
@@ -135,12 +139,6 @@ export default function PowerUsersPanel() {
           </button>
         </div>
       </form>
-
-      {error && (
-        <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
-          {error}
-        </div>
-      )}
 
       <div className="overflow-hidden rounded-lg border border-gray-200">
         <table className="w-full text-left text-sm text-gray-600">

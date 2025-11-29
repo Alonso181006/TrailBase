@@ -1,19 +1,20 @@
 import React, { useState } from "react";
+import { useNotification } from "../NotificationContext";
 
 export default function UsersByTrailPanel() {
+  const { notify } = useNotification();
+
   const [trailName, setTrailName] = useState("");
   const [trailLocation, setTrailLocation] = useState("");
   const [users, setUsers] = useState([]);
-  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e) {
     e?.preventDefault();
-    setError(null);
     setLoading(true);
 
     if (!trailName || !trailLocation) {
-      setError("Please provide both trail name and location.");
+      notify("error", "Please provide both trail name and location.");
       setLoading(false);
       return;
     }
@@ -28,8 +29,10 @@ export default function UsersByTrailPanel() {
       if (!res.ok) throw new Error(data.error || "Request failed");
 
       setUsers(data.users || []);
+      notify("success", "Displaying users by trail.");
     } catch (err) {
-      setError(String(err));
+      console.error(err);
+      notify("error", String(err));
       setUsers([]);
     } finally {
       setLoading(false);
@@ -82,12 +85,6 @@ export default function UsersByTrailPanel() {
         </button>
       </form>
 
-      {error && (
-        <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm border border-red-100">
-          {error}
-        </div>
-      )}
-
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {users.length > 0
           ? users.map((u, i) => {
@@ -113,9 +110,11 @@ export default function UsersByTrailPanel() {
                     <p className="text-sm font-semibold text-gray-800">
                       {userData.name}
                     </p>
-                    <p className="text-xs text-gray-400 mb-1">
-                      {userData.email}
-                    </p>
+                    {userData.email && (
+                      <p className="text-xs text-gray-400 mb-1">
+                        {userData.email}
+                      </p>
+                    )}
                     <p className="text-xs text-gray-500">
                       hiked{" "}
                       <span className="font-medium text-emerald-600">
@@ -127,8 +126,7 @@ export default function UsersByTrailPanel() {
                 </div>
               );
             })
-          : !loading &&
-            !error && (
+          : !loading && (
               <div className="col-span-full text-center py-10 text-gray-400">
                 Results will appear here.
               </div>

@@ -1,19 +1,20 @@
 import React, { useState } from "react";
+import { useNotification } from "../NotificationContext";
 
 export default function TrendingTrailsPanel() {
+  const { notify } = useNotification();
+
   const [minCount, setMinCount] = useState("");
   const [trails, setTrails] = useState([]);
-  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const [viewMode, setViewMode] = useState("idle");
 
   async function onSubmit(e) {
     e?.preventDefault();
-    setError(null);
     setLoading(true);
 
     if (minCount === "" || isNaN(minCount) || Number(minCount) < 0) {
-      setError("Please enter a valid minimum hike count");
+      notify("error", "Please enter a valid minimum hike count");
       setLoading(false);
       return;
     }
@@ -31,8 +32,10 @@ export default function TrendingTrailsPanel() {
 
       setTrails(Array.isArray(data.trails) ? data.trails : []);
       setViewMode("search");
+      notify("success", "Displaying all popular trails!");
     } catch (err) {
-      setError(String(err));
+      console.error(err);
+      notify("error", String(err));
       setTrails([]);
     } finally {
       setLoading(false);
@@ -40,7 +43,6 @@ export default function TrendingTrailsPanel() {
   }
 
   async function fetchAllWithCounts() {
-    setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/trails/all-with-hike-counts");
@@ -49,8 +51,10 @@ export default function TrendingTrailsPanel() {
 
       setTrails(Array.isArray(data.trails) ? data.trails : []);
       setViewMode("all");
+      notify("success", "Displaying all counts!");
     } catch (err) {
-      setError(String(err));
+      console.error(err);
+      notify("error", String(err));
       setTrails([]);
     } finally {
       setLoading(false);
@@ -102,12 +106,6 @@ export default function TrendingTrailsPanel() {
           {loading ? "Searching..." : "Apply Filter"}
         </button>
       </form>
-
-      {error && (
-        <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
-          {error}
-        </div>
-      )}
 
       <div className="overflow-hidden rounded-lg border border-gray-200">
         <table className="w-full text-left text-sm text-gray-600">

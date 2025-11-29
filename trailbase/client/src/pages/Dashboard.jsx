@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
-import PostCard from "../components/PostCard";
 import { Link } from "react-router-dom";
+import PostCard from "../components/PostCard";
+import { useNotification } from "../components/NotificationContext";
 
 export default function Dashboard({ userData }) {
+  const { notify } = useNotification();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -12,15 +14,20 @@ export default function Dashboard({ userData }) {
       try {
         const res = await fetch(`/api/feed/dashboard?email=${userData.email}`);
         const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to fetch posts");
+        }
         setPosts(data.posts || []);
       } catch (err) {
         console.error(err);
+        notify("error", "Failed to load your dashboard.");
       } finally {
         setLoading(false);
       }
     }
     fetchMyPosts();
-  }, [userData]);
+  }, [userData, notify]);
 
   const removePostFromView = (deletedID) => {
     setPosts(posts.filter((p) => p.postID !== deletedID));

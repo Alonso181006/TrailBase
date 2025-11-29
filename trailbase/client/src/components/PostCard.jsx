@@ -1,6 +1,9 @@
 import React, { useState } from "react";
+import { useNotification } from "./NotificationContext";
 
 export default function PostCard({ post, currentUser, onDelete }) {
+  const { notify } = useNotification();
+
   const [likes, setLikes] = useState(post.likeCount || 0);
   const [isLiked, setIsLiked] = useState(post.isLiked || false);
   const [comments, setComments] = useState([]);
@@ -26,7 +29,7 @@ export default function PostCard({ post, currentUser, onDelete }) {
     } catch (err) {
       setIsLiked(previousState);
       setLikes((prev) => (previousState ? prev + 1 : prev - 1));
-      console.error(err);
+      notify("error", "Failed to update like");
     }
   };
 
@@ -38,7 +41,7 @@ export default function PostCard({ post, currentUser, onDelete }) {
         const data = await res.json();
         setComments(data.comments || []);
       } catch (err) {
-        console.error(err);
+        notify("error", "Failed to load comments");
       } finally {
         setLoadingComments(false);
       }
@@ -71,19 +74,17 @@ export default function PostCard({ post, currentUser, onDelete }) {
           },
         ]);
         setNewComment("");
+      } else {
+        notify("error", "Failed to post comment");
       }
     } catch (err) {
-      console.error(err);
+      notify("error", "Network error");
     }
   };
 
   const handleDelete = async () => {
-    if (
-      !window.confirm(
-        "Are you sure you want to delete this post? This cannot be undone."
-      )
-    )
-      return;
+    if (!window.confirm("Are you sure you want to delete this post?")) return;
+
     setIsDeleting(true);
     try {
       const res = await fetch("/api/post/delete", {
@@ -91,14 +92,16 @@ export default function PostCard({ post, currentUser, onDelete }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: currentUser.email, postID: post.postID }),
       });
+
       if (res.ok) {
-        onDelete(post.postID); // Notify parent to remove from list
+        notify("success", "Post deleted successfully");
+        if (onDelete) onDelete(post.postID);
       } else {
-        alert("Failed to delete post");
+        notify("error", "Failed to delete post");
         setIsDeleting(false);
       }
     } catch (err) {
-      alert("Error deleting post");
+      notify("error", "Error deleting post");
       setIsDeleting(false);
     }
   };
@@ -112,10 +115,7 @@ export default function PostCard({ post, currentUser, onDelete }) {
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center space-x-3">
           <img
-            src={
-              post.pfpURL ||
-              "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg"
-            }
+            src={post.pfpURL || "/default-pfp.png"}
             alt="avatar"
             className="w-10 h-10 rounded-full object-cover border border-gray-200"
           />
@@ -208,7 +208,7 @@ export default function PostCard({ post, currentUser, onDelete }) {
       </div>
 
       {showComments && (
-        <div className="mt-4 bg-gray-50 p-4 rounded-lg">
+        <div className="mt-4 bg-gray-50 p-4 rounded-lg animate-in fade-in slide-in-from-top-2">
           {loadingComments ? (
             <p className="text-sm text-gray-500">Loading comments...</p>
           ) : (
@@ -237,7 +237,7 @@ export default function PostCard({ post, currentUser, onDelete }) {
             />
             <button
               type="submit"
-              className="text-sm bg-emerald-600 text-white px-3 py-1 rounded hover:bg-emerald-700"
+              className="text-sm bg-emerald-600 text-white px-3 py-1 rounded hover:bg-emerald-700 transition"
             >
               Post
             </button>

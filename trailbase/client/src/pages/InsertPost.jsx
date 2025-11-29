@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useNotification } from "../components/NotificationContext";
 
 export default function CreatePost({ userData }) {
+  const { notify } = useNotification();
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -16,7 +18,6 @@ export default function CreatePost({ userData }) {
 
   const [trails, setTrails] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState({ type: "", msg: "" });
 
   const getDuration = () => {
     if (!formData.startTime || !formData.endTime) return null;
@@ -37,10 +38,11 @@ export default function CreatePost({ userData }) {
         setTrails(data.trails || data.rows || []);
       } catch (err) {
         console.error("Failed to load trails", err);
+        notify("error", "Failed to load available trails.");
       }
     }
     loadTrails();
-  }, []);
+  }, [notify]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -49,10 +51,9 @@ export default function CreatePost({ userData }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus({ type: "", msg: "" });
 
     if (!userData) {
-      setStatus({ type: "error", msg: "You must be logged in." });
+      notify("error", "You must be logged in.");
       return;
     }
 
@@ -79,10 +80,10 @@ export default function CreatePost({ userData }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create post");
 
-      setStatus({ type: "success", msg: "Hike logged and post created!" });
+      notify("success", "Hike logged and post created!");
       setTimeout(() => navigate("/dashboard"), 1500);
     } catch (err) {
-      setStatus({ type: "error", msg: String(err.message) });
+      notify("error", String(err.message));
     } finally {
       setLoading(false);
     }
@@ -97,18 +98,6 @@ export default function CreatePost({ userData }) {
             Share your latest adventure with the community.
           </p>
         </div>
-
-        {status.msg && (
-          <div
-            className={`p-4 ${
-              status.type === "success"
-                ? "bg-green-50 text-green-800"
-                : "bg-red-50 text-red-800"
-            }`}
-          >
-            {status.msg}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="p-8 space-y-8">
           <div>

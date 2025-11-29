@@ -1,24 +1,28 @@
 import React, { useState } from "react";
+import { useNotification } from "../components/NotificationContext";
 
 export default function Hikes() {
+  const { notify } = useNotification();
   const [hikes, setHikes] = useState([]);
-  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   async function fetchAll() {
-    setError(null);
     setLoading(true);
     try {
       const res = await fetch("/api/hikes/all");
       const data = await res.json();
+
       if (!res.ok) {
-        setError(data.error || "Failed to load hikes");
+        notify("error", data.error || "Failed to load hikes");
         setHikes([]);
         return;
       }
+
       setHikes(data.hikes || []);
+      notify("success", "Hikes loaded successfully!");
     } catch (err) {
-      setError(String(err));
+      console.error(err);
+      notify("error", "Network error while fetching hikes");
     } finally {
       setLoading(false);
     }
@@ -34,20 +38,18 @@ export default function Hikes() {
       <button
         onClick={fetchAll}
         disabled={loading}
-        className="bg-green-600 text-white px-4 py-2 rounded mb-6"
+        className="bg-green-600 text-white px-4 py-2 rounded mb-6 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
       >
         {loading ? "Loading..." : "Load all hikes"}
       </button>
 
-      {error && <div className="text-red-600 mb-4">{error}</div>}
-
       {hikes.length > 0 ? (
-        <div>
-          <h3 className="text-lg font-semibold mb-3">
+        <div className="overflow-x-auto rounded-lg border border-gray-200">
+          <h3 className="text-lg font-semibold mb-3 px-1">
             Results ({hikes.length})
           </h3>
-          <table className="w-full border-collapse border border-gray-300">
-            <thead className="bg-gray-100">
+          <table className="w-full border-collapse border border-gray-300 text-sm">
+            <thead className="bg-gray-100 text-gray-700">
               <tr>
                 <th className="border px-3 py-2 text-left">Hike ID</th>
                 <th className="border px-3 py-2 text-left">Trail Name</th>
@@ -60,27 +62,27 @@ export default function Hikes() {
             </thead>
             <tbody>
               {hikes.map((h, i) => (
-                <tr key={i} className="hover:bg-gray-50">
+                <tr key={i} className="hover:bg-gray-50 transition">
                   <td className="border px-3 py-2">
                     {h.hikeID || h.HIKEID || h[0]}
                   </td>
-                  <td className="border px-3 py-2">
+                  <td className="border px-3 py-2 font-medium text-emerald-700">
                     {h.name || h.NAME || h[5]}
                   </td>
                   <td className="border px-3 py-2">
                     {h.location || h.LOCATION || h[6]}
                   </td>
-                  <td className="border px-3 py-2">
+                  <td className="border px-3 py-2 text-gray-500">
                     {h.startTime || h.STARTTIME || h[1]}
                   </td>
-                  <td className="border px-3 py-2">
+                  <td className="border px-3 py-2 text-gray-500">
                     {h.endTime || h.ENDTIME || h[2]}
                   </td>
                   <td className="border px-3 py-2 text-right">
-                    {h.distanceCovered || h.DISTANCECOVERED || h[3]}
+                    {h.distanceCovered || h.DISTANCECOVERED || h[3]} km
                   </td>
                   <td className="border px-3 py-2 text-right">
-                    {h.elevationGain || h.ELEVATIONGAIN || h[4]}
+                    {h.elevationGain || h.ELEVATIONGAIN || h[4]} m
                   </td>
                 </tr>
               ))}
@@ -88,9 +90,11 @@ export default function Hikes() {
           </table>
         </div>
       ) : (
-        <p className="text-gray-500">
-          No hikes loaded yet. Click the button to load hikes.
-        </p>
+        !loading && (
+          <div className="p-8 text-center text-gray-500 bg-gray-50 rounded-lg border border-dashed border-gray-300">
+            No hikes loaded yet. Click the button to load hikes.
+          </div>
+        )
       )}
     </div>
   );

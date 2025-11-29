@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from "react";
+import { useNotification } from "../components/NotificationContext";
 
 export default function TrailSearch() {
+  const { notify } = useNotification();
+
   const initialFilters = [
     { id: 1, attribute: "name", operator: "LIKE", value: "", logic: "AND" },
   ];
 
   const [filters, setFilters] = useState(initialFilters);
-
   const [results, setResults] = useState([]);
-  const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -41,7 +42,6 @@ export default function TrailSearch() {
 
   async function onSearch(e) {
     e && e.preventDefault();
-    setError(null);
     setLoading(true);
 
     const payload = filters.map((f, index) => {
@@ -72,10 +72,11 @@ export default function TrailSearch() {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Search failed");
-
+      notify("success", "Displaying search results!");
       setResults(Array.isArray(data) ? data : data.rows || data);
     } catch (err) {
-      setError(String(err));
+      console.error(err);
+      notify("error", String(err));
     } finally {
       setLoading(false);
     }
@@ -87,7 +88,6 @@ export default function TrailSearch() {
   }
 
   async function fetchAll() {
-    setError(null);
     setLoading(true);
 
     try {
@@ -95,8 +95,10 @@ export default function TrailSearch() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to load");
       setResults(Array.isArray(data.trails) ? data.trails : []);
+      notify("success", "Displaying all trails!");
     } catch (err) {
-      setError(String(err));
+      console.error(err);
+      notify("error", "Failed to load trails data");
     } finally {
       setLoading(false);
     }
@@ -241,12 +243,6 @@ export default function TrailSearch() {
                 </button>
               </div>
             </div>
-
-            {error && (
-              <p className="text-sm text-red-600 bg-red-50 p-2 rounded border border-red-100">
-                {error}
-              </p>
-            )}
           </form>
         </div>
 
