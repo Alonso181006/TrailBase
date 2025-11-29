@@ -82,16 +82,3 @@ http://localhost:<local_port>
 ```
 
 The exact port will be displayed in your tunnel Terminal window — usually something between `55000–60000`.
-
-## Useful Commands
-
-```bash
-# Rebuild the frontend only
-cd client && npm run build
-
-# Run the server locally (for testing only, Oracle won’t connect)
-cd server && npm start
-
-# Clean up old builds
-rm -rf client/dist server/public
-```
