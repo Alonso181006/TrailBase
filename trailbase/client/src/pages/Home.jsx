@@ -1,63 +1,76 @@
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { useNotification } from "../components/NotificationContext";
 
 function Home({ setUserData, setIsAuthenticated }) {
+  const { notify } = useNotification();
   const navigate = useNavigate();
-  const [errorMessage, setErrorMessage] = useState("");
   const [isSignUp, setIsSignUp] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleLogin(e) {
     e.preventDefault();
     setLoading(true);
-    setErrorMessage("");
+
     const identifier = e.target.identifier.value;
     const password = e.target.password.value;
 
-    const res = await fetch("/api/auth-user", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identifier, password }),
-    });
+    try {
+      const res = await fetch("/api/auth-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password }),
+      });
 
-    const data = await res.json();
-    setLoading(false);
+      const data = await res.json();
 
-    if (!data.info || data.info.length === 0) {
-      setErrorMessage("User not found — create an account below!");
-      setIsSignUp(true);
-    } else {
-      setUserData(data.info);
-      setIsAuthenticated(true);
-      navigate("/dashboard");
+      if (!data.info || data.info.length === 0) {
+        notify("error", "User not found — create an account below!");
+        setIsSignUp(true);
+      } else {
+        notify("success", "Welcome back!");
+        setUserData(data.info);
+        setIsAuthenticated(true);
+        navigate("/dashboard");
+      }
+    } catch (err) {
+      notify("error", "Login failed due to network error.");
+    } finally {
+      setLoading(false);
     }
   }
 
   async function createUser(e) {
     e.preventDefault();
     setLoading(true);
-    setErrorMessage("");
+
     const email = e.target.email.value;
     const username = e.target.username.value;
     const password = e.target.password.value;
 
-    const res = await fetch("/api/create-user", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, username, password }),
-    });
+    try {
+      const res = await fetch("/api/create-user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, username, password }),
+      });
 
-    const data = await res.json();
-    setLoading(false);
+      const data = await res.json();
 
-    if (data.error) {
-      setErrorMessage(`${data.error} Try again.`);
-      return;
+      if (data.error) {
+        notify("error", `${data.error} Please try again.`);
+        setLoading(false);
+        return;
+      }
+
+      notify("success", "Account created successfully!");
+      setUserData(data.info);
+      setIsAuthenticated(true);
+      navigate("/dashboard");
+    } catch (err) {
+      notify("error", "Signup failed due to network error.");
+      setLoading(false);
     }
-
-    setUserData(data.info);
-    setIsAuthenticated(true);
-    navigate("/dashboard");
   }
 
   return (
@@ -66,6 +79,7 @@ function Home({ setUserData, setIsAuthenticated }) {
         <img
           className="absolute inset-0 h-full w-full object-cover"
           src="https://pintsizepilot.com/wp-content/uploads/2020/06/IMG_1423.jpeg"
+          alt="Hiking Background"
         />
       </div>
       <div className="flex-1 flex flex-col justify-center px-4 sm:px-6 lg:flex-none lg:px-20 xl:px-24 bg-stone-100 z-10 shadow-xl lg:shadow-none lg:w-1/2">
@@ -85,12 +99,6 @@ function Home({ setUserData, setIsAuthenticated }) {
           </div>
 
           <div className="mt-8">
-            {errorMessage && (
-              <div className="mb-4 bg-red-50 border-l-4 border-red-500 p-4">
-                <p className="text-sm text-red-700">{errorMessage}</p>
-              </div>
-            )}
-
             <form
               key={isSignUp ? "signup-form" : "login-form"}
               onSubmit={isSignUp ? createUser : handleLogin}
@@ -171,10 +179,7 @@ function Home({ setUserData, setIsAuthenticated }) {
 
               <div className="mt-6">
                 <button
-                  onClick={() => {
-                    setIsSignUp(!isSignUp);
-                    setErrorMessage("");
-                  }}
+                  onClick={() => setIsSignUp(!isSignUp)}
                   className="w-full flex justify-center py-2 px-4 border border-stone-300 rounded-md shadow-sm text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 transition-colors cursor-pointer"
                 >
                   {isSignUp ? "Log in instead" : "Create a new account"}

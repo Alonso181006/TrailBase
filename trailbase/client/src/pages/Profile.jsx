@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
+import { useNotification } from "../components/NotificationContext";
 
-function Profile({ userData }) {
+function Profile({ userData, setUserData }) {
+  const { notify } = useNotification();
   const [preview, setPreview] = useState("");
   const [formData, setFormData] = useState({
     email: userData?.email || "",
@@ -12,9 +14,7 @@ function Profile({ userData }) {
       "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg",
   });
   const [file, setFile] = useState(null);
-
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState({ type: "", text: "" });
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -37,11 +37,12 @@ function Profile({ userData }) {
         }
       } catch (err) {
         console.error("Failed to fetch user info:", err);
+        notify("error", "Could not load user profile data.");
       }
     };
 
     fetchUser();
-  }, [userData]);
+  }, [userData, notify]);
 
   const handleImageChange = (e) => {
     const newFile = e.target.files[0];
@@ -55,7 +56,6 @@ function Profile({ userData }) {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (message.text) setMessage({ type: "", text: "" });
   };
 
   const uploadToCloudinary = async () => {
@@ -76,7 +76,6 @@ function Profile({ userData }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSaving(true);
-    setMessage({ type: "", text: "" });
 
     let finalPfpURL = formData.pfpURL;
 
@@ -98,16 +97,24 @@ function Profile({ userData }) {
 
       const data = await res.json();
       if (data.success) {
-        setMessage({ type: "success", text: "Profile updated successfully!" });
+        notify("success", "Profile updated successfully!");
+
+        setUserData((prev) => ({
+          ...prev,
+          ...formData,
+          pfpURL: finalPfpURL,
+          profilePicture: finalPfpURL,
+        }));
+
         setFormData((prev) => ({ ...prev, pfpURL: finalPfpURL }));
         setPreview("");
         setFile(null);
       } else {
-        setMessage({ type: "error", text: data.error });
+        notify("error", data.error || "Failed to update profile.");
       }
     } catch (err) {
       console.error("Update failed:", err);
-      setMessage({ type: "error", text: "An error occurred while saving." });
+      notify("error", "An error occurred while saving.");
     } finally {
       setIsSaving(false);
     }
@@ -120,18 +127,6 @@ function Profile({ userData }) {
 
   return (
     <div className="max-w-4xl mx-auto py-10 px-4">
-      {message.text && (
-        <div
-          className={`mb-6 p-4 rounded-lg border ${
-            message.type === "success"
-              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-              : "bg-red-50 border-red-200 text-red-800"
-          }`}
-        >
-          {message.text}
-        </div>
-      )}
-
       <div className="bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
         <div className="h-32 bg-gradient-to-r from-emerald-800 to-emerald-600"></div>
 

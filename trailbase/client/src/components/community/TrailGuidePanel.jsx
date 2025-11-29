@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import { useNotification } from "../NotificationContext";
 
 export default function TrailGuidePanel() {
+  const { notify } = useNotification();
+
   const [selectedCols, setSelectedCols] = useState(["name", "location"]); // Defaults
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
   const availableCols = [
     { key: "name", label: "Trail Name" },
@@ -25,7 +27,6 @@ export default function TrailGuidePanel() {
 
   const handleGenerate = async () => {
     setLoading(true);
-    setError(null);
     try {
       const res = await fetch("/api/hikes/projection", {
         method: "POST",
@@ -35,9 +36,12 @@ export default function TrailGuidePanel() {
       const resData = await res.json();
 
       if (!res.ok) throw new Error(resData.error || "Failed to fetch");
+
       setData(resData.trails || []);
+      notify("success", "Report generated successfully!");
     } catch (err) {
-      setError(String(err));
+      console.error(err);
+      notify("error", String(err));
     } finally {
       setLoading(false);
     }
@@ -82,12 +86,6 @@ export default function TrailGuidePanel() {
           {loading ? "Generating..." : "Generate Report"}
         </button>
       </div>
-
-      {error && (
-        <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm border border-red-100">
-          {error}
-        </div>
-      )}
 
       {data.length > 0 && (
         <div className="overflow-x-auto rounded-lg border border-gray-200">

@@ -1,21 +1,27 @@
 import React, { useState, useEffect } from "react";
+import { useNotification } from "../NotificationContext";
 
 export default function CompletionistsPanel() {
+  const { notify } = useNotification();
+
   const [completionists, setCompletionists] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
 
   async function loadCompletionists() {
     setLoading(true);
-    setError(null);
     try {
       const res = await fetch("/api/trails/completionists");
       const data = await res.json();
-      if (!res.ok) throw new Error("Failed to fetch completionists");
+
+      if (!res.ok) {
+        throw new Error("Failed to fetch completionists");
+      }
+
       setCompletionists(data.rows || []);
+      notify("success", "Loaded completionist list!");
     } catch (err) {
       console.error(err);
-      setError("Failed to load list.");
+      notify("error", "Failed to load completionist list.");
     } finally {
       setLoading(false);
     }
@@ -44,13 +50,7 @@ export default function CompletionistsPanel() {
         </button>
       </div>
 
-      {error && (
-        <div className="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
-          {error}
-        </div>
-      )}
-
-      {completionists.length === 0 && !loading && !error ? (
+      {completionists.length === 0 && !loading ? (
         <div className="text-center py-12 text-gray-400">
           No completionists found. Be the first to hike every scenic trail!
         </div>

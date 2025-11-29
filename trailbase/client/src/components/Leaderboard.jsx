@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
+import { useNotification } from "./NotificationContext";
 
 export default function Leaderboard() {
+  const { notify } = useNotification();
   const [leaderboard, setLeaderboard] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -10,12 +12,14 @@ export default function Leaderboard() {
       const res = await fetch("/api/post/get-leaderboard");
       const data = await res.json();
       if (!res.ok) {
-        console.error("Leaderboard fetch failed");
+        notify("error", "Failed to fetch leaderboard data");
         return;
       }
       setLeaderboard(data.rows || []);
+      notify("success", "Displaying updated leaderboard data");
     } catch (err) {
       console.error("Leaderboard load error:", err);
+      notify("error", "Network error loading leaderboard");
     } finally {
       setLoading(false);
     }

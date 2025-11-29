@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from "react";
 import PostCard from "../components/PostCard";
 import Leaderboard from "../components/Leaderboard";
+import { useNotification } from "../components/NotificationContext";
 
 export default function Feed({ userData }) {
+  const { notify } = useNotification();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -13,15 +15,21 @@ export default function Feed({ userData }) {
       try {
         const res = await fetch(`/api/feed/global?email=${userData.email}`);
         const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Failed to fetch feed");
+        }
+
         setPosts(data.posts || []);
       } catch (err) {
         console.error(err);
+        notify("error", "Failed to load community feed.");
       } finally {
         setLoading(false);
       }
     }
     fetchGlobalFeed();
-  }, [userData]);
+  }, [userData, notify]);
 
   return (
     <div className="max-w-6xl mx-auto p-6">

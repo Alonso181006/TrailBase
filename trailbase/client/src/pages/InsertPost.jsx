@@ -1,22 +1,31 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useNotification } from "../components/NotificationContext";
 
 export default function CreatePost({ userData }) {
+  const { notify } = useNotification();
   const navigate = useNavigate();
+
+  const now = new Date();
+  const currentLocalYear = now.getFullYear();
+  const currentLocalMonth = String(now.getMonth() + 1).padStart(2, "0");
+  const currentLocalDay = String(now.getDate()).padStart(2, "0");
+
+  const todayString = `${currentLocalYear}-${currentLocalMonth}-${currentLocalDay}`;
+  const currentTimeString = now.toTimeString().slice(0, 5);
 
   const [formData, setFormData] = useState({
     title: "",
     content: "",
     visibility: "public",
     trailKey: "",
-    date: new Date().toISOString().split("T")[0],
+    date: todayString,
     startTime: "",
     endTime: "",
   });
 
   const [trails, setTrails] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState({ type: "", msg: "" });
 
   const getDuration = () => {
     if (!formData.startTime || !formData.endTime) return null;
@@ -37,10 +46,11 @@ export default function CreatePost({ userData }) {
         setTrails(data.trails || data.rows || []);
       } catch (err) {
         console.error("Failed to load trails", err);
+        notify("error", "Failed to load available trails.");
       }
     }
     loadTrails();
-  }, []);
+  }, [notify]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -49,10 +59,25 @@ export default function CreatePost({ userData }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setStatus({ type: "", msg: "" });
+
+    const selectedStartDateTime = new Date(
+      `${formData.date}T${formData.startTime}`
+    );
+    const selectedEndDateTime = new Date(
+      `${formData.date}T${formData.endTime}`
+    );
+    const currentDateTime = new Date();
+
+    if (
+      selectedStartDateTime > currentDateTime ||
+      selectedEndDateTime > currentDateTime
+    ) {
+      notify("error", "You cannot log a hike in the future!");
+      return;
+    }
 
     if (!userData) {
-      setStatus({ type: "error", msg: "You must be logged in." });
+      notify("error", "You must be logged in.");
       return;
     }
 
@@ -79,10 +104,10 @@ export default function CreatePost({ userData }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to create post");
 
-      setStatus({ type: "success", msg: "Hike logged and post created!" });
+      notify("success", "Hike logged and post created!");
       setTimeout(() => navigate("/dashboard"), 1500);
     } catch (err) {
-      setStatus({ type: "error", msg: String(err.message) });
+      notify("error", String(err.message));
     } finally {
       setLoading(false);
     }
@@ -97,18 +122,6 @@ export default function CreatePost({ userData }) {
             Share your latest adventure with the community.
           </p>
         </div>
-
-        {status.msg && (
-          <div
-            className={`p-4 ${
-              status.type === "success"
-                ? "bg-green-50 text-green-800"
-                : "bg-red-50 text-red-800"
-            }`}
-          >
-            {status.msg}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="p-8 space-y-8">
           <div>
@@ -147,6 +160,7 @@ export default function CreatePost({ userData }) {
                 <input
                   type="date"
                   name="date"
+                  max={todayString}
                   value={formData.date}
                   onChange={handleChange}
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
@@ -168,6 +182,11 @@ export default function CreatePost({ userData }) {
                 <input
                   type="time"
                   name="startTime"
+                  max={
+                    formData.date === todayString
+                      ? currentTimeString
+                      : undefined
+                  }
                   value={formData.startTime}
                   onChange={handleChange}
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
@@ -182,6 +201,11 @@ export default function CreatePost({ userData }) {
                 <input
                   type="time"
                   name="endTime"
+                  max={
+                    formData.date === todayString
+                      ? currentTimeString
+                      : undefined
+                  }
                   value={formData.endTime}
                   onChange={handleChange}
                   className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"
