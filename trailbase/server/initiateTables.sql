@@ -188,11 +188,11 @@ INSERT INTO AccountAge VALUES (DATE '2023-08-01', 2);
 INSERT INTO AccountAge VALUES (DATE '2024-02-12', 1);
 INSERT INTO AccountAge VALUES (DATE '2025-01-10', 0);
 
-INSERT INTO Users VALUES ('dhweya@gmail.com', 'Dhweya Modi', 'dhweya', 'hash123', 'pfp1.jpg', DATE '2020-01-15');
-INSERT INTO Users VALUES ('alonso@gmail.com', 'Alonso Bastidas', 'alonso', 'hash234', 'pfp2.jpg', DATE '2022-05-20');
-INSERT INTO Users VALUES ('david@gmail.com', 'David Liu', 'david', 'hash345', 'pfp3.jpg', DATE '2023-08-01');
-INSERT INTO Users VALUES ('sarah@gmail.com', 'Sarah Lee', 'sarahl', 'hash456', 'pfp4.jpg', DATE '2024-02-12');
-INSERT INTO Users VALUES ('emma@gmail.com', 'Emma Wong', 'emmaw', 'hash567', 'pfp5.jpg', DATE '2025-01-10');
+INSERT INTO Users VALUES ('dhweya@gmail.com', 'Dhweya Modi', 'dhweya', 'hash123', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg', DATE '2020-01-15');
+INSERT INTO Users VALUES ('alonso@gmail.com', 'Alonso Bastidas', 'alonso', 'hash234', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg', DATE '2022-05-20');
+INSERT INTO Users VALUES ('david@gmail.com', 'David Liu', 'david', 'hash345', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg', DATE '2023-08-01');
+INSERT INTO Users VALUES ('sarah@gmail.com', 'Sarah Lee', 'sarahl', 'hash456', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg', DATE '2024-02-12');
+INSERT INTO Users VALUES ('emma@gmail.com', 'Emma Wong', 'emmaw', 'hash567', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg', DATE '2025-01-10');
 
 INSERT INTO Weather VALUES (1, 18.5, 0.0, 5.2, 60);
 INSERT INTO Weather VALUES (2, 25.1, 0.0, 3.1, 55);

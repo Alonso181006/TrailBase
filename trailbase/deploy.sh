@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # === CONFIGURATION ===
-REMOTE_USER="abastida"
+REMOTE_USER="dliu906"
 REMOTE_HOST="remote.students.cs.ubc.ca"
 REMOTE_DIR="trailbase"
 

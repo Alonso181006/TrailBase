@@ -32,7 +32,7 @@ export default function Notification({
 
   return (
     <div
-      className={`fixed top-4 right-4 border-l-4 p-4 rounded shadow-lg ${styles[type]} max-w-md z-50`}
+      className={`fixed bottom-4 right-4 border-l-4 p-4 rounded shadow-lg ${styles[type]} max-w-md z-50 animate-in fade-in slide-in-from-bottom-2`}
     >
       <div className="flex gap-3">
         <span className="text-lg flex-shrink-0">{icons[type]}</span>

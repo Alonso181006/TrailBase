@@ -5,6 +5,7 @@ import {
   Navigate,
 } from "react-router-dom";
 import { useState, useEffect } from "react";
+import { NotificationProvider } from "./components/NotificationContext";
 
 import Home from "./pages/Home";
 import Dashboard from "./pages/Dashboard";
@@ -52,94 +53,96 @@ function App() {
   };
 
   return (
-    <Router>
-      {isAuthenticated ? (
-        <Navbar setIsAuthenticated={setIsAuthenticated} />
-      ) : (
-        <></>
-      )}
+    <NotificationProvider>
+      <Router>
+        {isAuthenticated ? (
+          <Navbar setIsAuthenticated={setIsAuthenticated} />
+        ) : (
+          <></>
+        )}
 
-      <Routes>
-        <Route
-          path="/"
-          element={
-            isAuthenticated ? (
-              <Navigate to="/dashboard" replace />
-            ) : (
-              <Home
-                setIsAuthenticated={setIsAuthenticated}
-                setUserData={setUserData}
-              />
-            )
-          }
-        />
+        <Routes>
+          <Route
+            path="/"
+            element={
+              isAuthenticated ? (
+                <Navigate to="/dashboard" replace />
+              ) : (
+                <Home
+                  setIsAuthenticated={setIsAuthenticated}
+                  setUserData={setUserData}
+                />
+              )
+            }
+          />
 
-        {/* Protected Routes */}
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <Dashboard userData={userData} />
-            </ProtectedRoute>
-          }
-        />
+          {/* Protected Routes */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <Dashboard userData={userData} />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/feed"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <Feed userData={userData} />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/feed"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <Feed userData={userData} />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/trails"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <TrailSearch />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/trails"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <TrailSearch />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/post"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <InsertPost userData={userData} />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/post"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <InsertPost userData={userData} />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/all-hikes"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <Hikes />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/all-hikes"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <Hikes />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <Profile userData={userData} />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <Profile userData={userData} />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route
-          path="/community"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <Community />{" "}
-            </ProtectedRoute>
-          }
-        />
-      </Routes>
-      <ResetButton resetApp={resetApp} />
-    </Router>
+          <Route
+            path="/community"
+            element={
+              <ProtectedRoute isAuthenticated={isAuthenticated}>
+                <Community />{" "}
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+        <ResetButton resetApp={resetApp} />
+      </Router>
+    </NotificationProvider>
   );
 }
 
