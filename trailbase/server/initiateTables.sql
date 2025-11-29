@@ -286,21 +286,25 @@ INSERT INTO PhotoAlbums VALUES (302, 'Album 302', 'Jane album 302', TIMESTAMP '2
 INSERT INTO PhotoAlbums VALUES (303, 'Album 303', 'Jane album 303', TIMESTAMP '2025-01-05 10:30:00');
 INSERT INTO PhotoAlbums VALUES (304, 'Album 304', 'Jane album 304', TIMESTAMP '2025-01-05 10:30:00');
 
+INSERT INTO Hike VALUES (10, TIMESTAMP '2025-01-05 08:00:00', TIMESTAMP '2025-01-05 10:00:00', 5.0, 200, 1, 'Johnston Canyon', 'Banff');
+INSERT INTO Hike VALUES (30, TIMESTAMP '2025-03-10 09:00:00', TIMESTAMP '2025-03-10 12:30:00', 8.5, 400, 2, 'Sea to Sky', 'Whistler');
+INSERT INTO Hike VALUES (40, TIMESTAMP '2025-05-02 07:30:00', TIMESTAMP '2025-05-02 10:00:00', 3.5, 100, 3, 'Twin Falls', 'Lynn Canyon');
+INSERT INTO Hike VALUES (60, TIMESTAMP '2025-09-01 08:15:00', TIMESTAMP '2025-09-01 12:15:00', 15.0, 1000, 5, 'Grouse Grind', 'Grouse Mountain');
 
 INSERT INTO Post VALUES (401, 'Grouse Grind', 'Nice climb', 'public', 301);
-INSERT INTO PostForHike VALUES ('jane@gmail.com', 6, 401);
+INSERT INTO PostForHike VALUES ('jane@gmail.com', 60, 401);
 INSERT INTO TrailOfPost VALUES (401, 'Grouse Grind', 'Grouse Mountain');
 
 INSERT INTO Post VALUES (402, 'Sea to Sky', 'Beautiful!', 'public', 302);
-INSERT INTO PostForHike VALUES ('jane@gmail.com', 4, 402);
+INSERT INTO PostForHike VALUES ('jane@gmail.com', 40, 402);
 INSERT INTO TrailOfPost VALUES (402, 'Sea to Sky', 'Whistler');
 
 INSERT INTO Post VALUES (403, 'Twin Falls', 'Cool trail', 'public', 303);
-INSERT INTO PostForHike VALUES ('jane@gmail.com', 3, 403);
+INSERT INTO PostForHike VALUES ('jane@gmail.com', 30, 403);
 INSERT INTO TrailOfPost VALUES (403, 'Twin Falls', 'Lynn Canyon');
 
 INSERT INTO Post VALUES (404, 'Johnston Canyon', 'Awesome!', 'public', 304);
-INSERT INTO PostForHike VALUES ('jane@gmail.com', 1, 404);
+INSERT INTO PostForHike VALUES ('jane@gmail.com', 10, 404);
 INSERT INTO TrailOfPost VALUES (404, 'Johnston Canyon', 'Banff');
 
 COMMIT;
