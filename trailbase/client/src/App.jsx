@@ -15,7 +15,6 @@ import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import TrailSearch from "./pages/TrailSearch";
 import InsertPost from "./pages/InsertPost";
-import Hikes from "./pages/Hikes";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Navbar from "./components/Navbar";
 import ResetButton from "./components/ResetButton";
@@ -118,15 +117,6 @@ function AppContent() {
           element={
             <ProtectedRoute isAuthenticated={isAuthenticated}>
               <InsertPost userData={userData} />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/all-hikes"
-          element={
-            <ProtectedRoute isAuthenticated={isAuthenticated}>
-              <Hikes />
             </ProtectedRoute>
           }
         />

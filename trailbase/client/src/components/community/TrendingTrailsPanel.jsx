@@ -121,14 +121,12 @@ export default function TrendingTrailsPanel() {
               trails.map((trail, i) => (
                 <tr key={i} className="hover:bg-emerald-50 transition">
                   <td className="px-6 py-4 font-medium text-gray-900">
-                    {trail.name || trail.NAME || trail[0]}
+                    {trail.name}
                   </td>
-                  <td className="px-6 py-4">
-                    {trail.location || trail.LOCATION || trail[1]}
-                  </td>
+                  <td className="px-6 py-4">{trail.location}</td>
                   <td className="px-6 py-4 text-center">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
-                      {trail.hikeCount || trail.HIKECOUNT || trail[2]}
+                      {trail.hikeCount}
                     </span>
                   </td>
                 </tr>

@@ -278,7 +278,7 @@ INSERT INTO TrailOfPost VALUES (7, 'Grouse Grind', 'Grouse Mountain');
 INSERT INTO Interactions VALUES (7, 1, 'like', NULL, TIMESTAMP '2025-02-01 11:00:00', 'dhweya@gmail.com');
 
 --Division Query a Completionist, and one that missing one trail
-INSERT INTO Users VALUES ('jane@gmail.com', 'Jane Doe', 'jane123', 'hashedpass123', "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg",  TIMESTAMP '2025-01-05 10:30:00');
+INSERT INTO Users VALUES ('jane@gmail.com', 'Jane Doe', 'jane123', 'hashedpass123', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg',  DATE '2025-01-05');
 
 --Jane
 INSERT INTO PhotoAlbums VALUES (301, 'Album 301', 'Jane album 301', TIMESTAMP '2025-01-05 10:30:00');

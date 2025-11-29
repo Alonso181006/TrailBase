@@ -112,12 +112,7 @@ export default function TrailGuidePanel() {
                 <tr key={rowIdx} className="hover:bg-gray-50">
                   {selectedCols.map((colKey, colIdx) => {
                     let cellData = "—";
-                    if (Array.isArray(row)) {
-                      cellData = row[colIdx];
-                    } else if (typeof row === "object") {
-                      cellData =
-                        row[colKey] || row[colKey.toUpperCase()] || row[colIdx];
-                    }
+                    cellData = row[colIdx];
                     return (
                       <td key={colIdx} className="px-6 py-4">
                         {cellData}
