@@ -59,8 +59,8 @@ export default function Leaderboard() {
       ) : (
         <div className="space-y-4">
           {leaderboard.map((user, idx) => {
-            const username = user.USERNAME || user[0];
-            const count = user.POST_COUNT || user[1];
+            const username = user[0];
+            const count = user[1];
 
             return (
               <div

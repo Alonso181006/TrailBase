@@ -29,7 +29,7 @@ function Navbar({ setIsAuthenticated, userData }) {
 
   const defaultPfp =
     "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg";
-  const userPfp = userData?.profilePicture || userData?.image || defaultPfp;
+  const userPfp = userData?.pfpURL || defaultPfp;
 
   return (
     <nav className="bg-emerald-900 shadow-lg sticky top-0 z-50">

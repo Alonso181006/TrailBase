@@ -154,14 +154,12 @@ export default function PowerUsersPanel() {
               users.map((user, i) => (
                 <tr key={i} className="hover:bg-emerald-50 transition">
                   <td className="px-6 py-4 font-medium text-gray-900">
-                    {user.username || user.USERNAME || user[1]}
+                    {user.username}
                   </td>
-                  <td className="px-6 py-4 text-gray-500">
-                    {user.email || user.EMAIL || user[0]}
-                  </td>
+                  <td className="px-6 py-4 text-gray-500">{user.email}</td>
                   <td className="px-6 py-4 text-center">
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                      {user.postCount || user.POSTCOUNT || user[2]}
+                      {user.postCount}
                     </span>
                   </td>
                 </tr>

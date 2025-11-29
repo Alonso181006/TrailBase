@@ -43,7 +43,7 @@ export default function CreatePost({ userData }) {
       try {
         const res = await fetch("/api/trails/all");
         const data = await res.json();
-        setTrails(data.trails || data.rows || []);
+        setTrails(data.trails || []);
       } catch (err) {
         console.error("Failed to load trails", err);
         notify("error", "Failed to load available trails.");
@@ -142,8 +142,8 @@ export default function CreatePost({ userData }) {
                 >
                   <option value="">-- Select a Trail --</option>
                   {trails.map((t, idx) => {
-                    const name = t.name || t.NAME || t[0];
-                    const loc = t.location || t.LOCATION || t[1];
+                    const name = t.name;
+                    const loc = t.location;
                     return (
                       <option key={idx} value={`${name}|${loc}`}>
                         {name} ({loc})

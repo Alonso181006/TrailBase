@@ -73,7 +73,7 @@ export default function TrailSearch() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Search failed");
       notify("success", "Displaying search results!");
-      setResults(Array.isArray(data) ? data : data.rows || data);
+      setResults(data || []);
     } catch (err) {
       console.error(err);
       notify("error", String(err));
@@ -94,7 +94,7 @@ export default function TrailSearch() {
       const res = await fetch("/api/trails/all");
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to load");
-      setResults(Array.isArray(data.trails) ? data.trails : []);
+      setResults(data.trails || []);
       notify("success", "Displaying all trails!");
     } catch (err) {
       console.error(err);
@@ -287,32 +287,27 @@ export default function TrailSearch() {
                         className="hover:bg-emerald-50 transition duration-150"
                       >
                         <td className="px-6 py-4 font-medium text-gray-900 max-w-[180px] whitespace-normal break-words">
-                          {r.name || r.NAME || r[1]}
+                          {r.name}
                         </td>
                         <td className="px-6 py-3 max-w-[140px] whitespace-normal break-words">
-                          {r.location || r.LOCATION || r[2]}
+                          {r.location}
                         </td>
-                        <td className="px-6 py-4 w-[120px]">
-                          {r.length_km || r.LENGTH_KM || r.length || r[3]} km
-                        </td>
+                        <td className="px-6 py-4 w-[120px]">{r.length} km</td>
                         <td className="px-6 py-4 w-[120px]">
                           <span
                             className={`px-2 py-1 rounded-full text-xs font-semibold
                                                 ${
-                                                  (r.difficulty_name ||
-                                                    r.difficulty) === "Hard"
+                                                  r.difficulty === "Hard"
                                                     ? "bg-red-100 text-red-700"
-                                                    : (r.difficulty_name ||
-                                                        r.difficulty) ===
+                                                    : r.difficulty ===
                                                       "Moderate"
                                                     ? "bg-yellow-100 text-yellow-700"
-                                                    : "bg-green-100 text-green-700"
+                                                    : r.difficulty === "Easy"
+                                                    ? "bg-green-100 text-green-700"
+                                                    : "bg-purple-100 text-purple-700"
                                                 }`}
                           >
-                            {r.difficulty_name ||
-                              r.DIFFICULTY_NAME ||
-                              r.difficulty ||
-                              r[4]}
+                            {r.difficulty}
                           </span>
                         </td>
                       </tr>

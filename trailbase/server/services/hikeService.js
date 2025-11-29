@@ -41,25 +41,6 @@ async function getUsersByTrail(trailName, trailLocation) {
   });
 }
 
-async function getAllHikes() {
-  return await withOracleDB(async (connection) => {
-    try {
-      const sql = `
-                SELECT hikeID, TO_CHAR(startTime, 'YYYY-MM-DD HH24:MI') as startTime, 
-                       TO_CHAR(endTime, 'YYYY-MM-DD HH24:MI') as endTime, 
-                       distanceCovered, elevationGain, name, location
-                FROM Hike
-                ORDER BY hikeID
-            `;
-      const result = await connection.execute(sql);
-      return result.rows || [];
-    } catch (err) {
-      console.error("getAllHikes ERROR:", err);
-      throw new Error("Failed to fetch hikes");
-    }
-  });
-}
-
 async function getTrailProjection(selectedAttributes) {
   const validColumns = ["name", "location", "length", "elevationGain"];
 
@@ -89,4 +70,4 @@ async function getTrailProjection(selectedAttributes) {
   });
 }
 
-module.exports = { getUsersByTrail, getAllHikes, getTrailProjection };
+module.exports = { getUsersByTrail, getTrailProjection };

@@ -31,17 +31,6 @@ exports.getUsersByTrail = async (req, res) => {
   }
 };
 
-// get all hikes
-exports.getAllHikes = async (req, res) => {
-  try {
-    const hikes = await hikeService.getAllHikes();
-    res.json({ success: true, hikes });
-  } catch (err) {
-    console.error("Error fetching all hikes:", err);
-    res.status(500).json({ success: false, error: err.message });
-  }
-};
-
 exports.getTrailProjection = async (req, res) => {
   const { attributes } = req.body;
 

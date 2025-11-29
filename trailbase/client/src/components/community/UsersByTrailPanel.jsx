@@ -92,10 +92,10 @@ export default function UsersByTrailPanel() {
                 typeof u === "string"
                   ? { name: u }
                   : {
-                      name: u[0] || u.USERNAME,
-                      email: u[1] || u.EMAIL,
-                      trail: u[2] || u.NAME,
-                      location: u[3] || u.LOCATION,
+                      name: u[0],
+                      email: u[1],
+                      trail: u[2],
+                      location: u[3],
                     };
 
               return (

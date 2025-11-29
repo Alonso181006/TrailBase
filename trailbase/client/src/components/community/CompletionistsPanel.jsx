@@ -66,11 +66,9 @@ export default function CompletionistsPanel() {
               </div>
               <div className="overflow-hidden">
                 <p className="font-semibold text-gray-900 text-sm truncate">
-                  {user.USERNAME || user.username || user[2]}
+                  {user[2]}
                 </p>
-                <p className="text-xs text-gray-500 truncate">
-                  {user.EMAIL || user.email || user[0]}
-                </p>
+                <p className="text-xs text-gray-500 truncate">{user[0]}</p>
               </div>
             </div>
           ))}
