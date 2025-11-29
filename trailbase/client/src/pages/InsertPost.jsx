@@ -19,7 +19,7 @@ export default function CreatePost({ userData }) {
     content: "",
     visibility: "public",
     trailKey: "",
-    date: new Date().toISOString().split("T")[0],
+    date: todayString,
     startTime: "",
     endTime: "",
   });
