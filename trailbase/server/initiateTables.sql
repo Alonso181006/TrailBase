@@ -1,6 +1,5 @@
 DROP TABLE PhotoOfAlbum;
 DROP TABLE TrailOfPost;
-DROP TABLE Interacts;
 DROP TABLE PostForHike;
 DROP TABLE Interactions;
 DROP TABLE ScenicTrail;
@@ -14,12 +13,6 @@ DROP TABLE LocationDifficulty;
 DROP TABLE TrailStats;
 DROP TABLE Weather;
 DROP TABLE HikeTime;
-DROP TABLE AccountAge;
-
-CREATE TABLE AccountAge (
-    joinDate DATE PRIMARY KEY,
-    ageOfAccount INT CHECK (ageOfAccount >= 0)
-);
 
 CREATE TABLE Users (
     email VARCHAR2(100) PRIMARY KEY,
@@ -151,16 +144,6 @@ CREATE TABLE PostForHike (
         ON DELETE CASCADE          -- If post is deleted, remove this mapping.
 );
 
-CREATE TABLE Interacts (
-    email VARCHAR2(100),
-    postID INT,
-    PRIMARY KEY (email, postID),
-    FOREIGN KEY (email) REFERENCES Users(email)
-        ON DELETE CASCADE,         -- If user is deleted, remove all their interactions.
-    FOREIGN KEY (postID) REFERENCES Post(postID)
-        ON DELETE CASCADE          -- If post is deleted, remove all related interactions.
-);
-
 CREATE TABLE TrailOfPost (
     postID INT,
     name VARCHAR2(100),
@@ -181,12 +164,6 @@ CREATE TABLE PhotoOfAlbum (
     FOREIGN KEY (url) REFERENCES Photo(url)
         ON DELETE CASCADE          -- If photo is deleted, remove album linkage.
 );
-
-INSERT INTO AccountAge VALUES (DATE '2020-01-15', 5);
-INSERT INTO AccountAge VALUES (DATE '2022-05-20', 3);
-INSERT INTO AccountAge VALUES (DATE '2023-08-01', 2);
-INSERT INTO AccountAge VALUES (DATE '2024-02-12', 1);
-INSERT INTO AccountAge VALUES (DATE '2025-01-10', 0);
 
 INSERT INTO Users VALUES ('dhweya@gmail.com', 'Dhweya Modi', 'dhweya', 'hash123', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg', DATE '2020-01-15');
 INSERT INTO Users VALUES ('alonso@gmail.com', 'Alonso Bastidas', 'alonso', 'hash234', 'https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg', DATE '2022-05-20');
@@ -275,12 +252,6 @@ INSERT INTO PostForHike VALUES ('david@gmail.com', 4, 4);
 INSERT INTO PostForHike VALUES ('sarah@gmail.com', 5, 5);
 INSERT INTO PostForHike VALUES ('emma@gmail.com', 6, 6);
 
-INSERT INTO Interacts VALUES ('alonso@gmail.com', 1);
-INSERT INTO Interacts VALUES ('david@gmail.com', 1);
-INSERT INTO Interacts VALUES ('emma@gmail.com', 2);
-INSERT INTO Interacts VALUES ('sarah@gmail.com', 3);
-INSERT INTO Interacts VALUES ('dhweya@gmail.com', 5);
-
 INSERT INTO TrailOfPost VALUES (1, 'Johnston Canyon', 'Banff');
 INSERT INTO TrailOfPost VALUES (2, 'Johnston Canyon', 'Banff');
 INSERT INTO TrailOfPost VALUES (3, 'Sea to Sky', 'Whistler');
@@ -305,10 +276,9 @@ INSERT INTO PostForHike VALUES ('alonso@gmail.com', 6, 7);
 INSERT INTO TrailOfPost VALUES (7, 'Grouse Grind', 'Grouse Mountain');
 -- small interaction for the new post, extra dml. 
 INSERT INTO Interactions VALUES (7, 1, 'like', NULL, TIMESTAMP '2025-02-01 11:00:00', 'dhweya@gmail.com');
-INSERT INTO Interacts VALUES ('dhweya@gmail.com', 7);
 
 --Division Query a Completionist, and one that missing one trail
-INSERT INTO Users VALUES ('jane@gmail.com', 'Jane Doe', 'jane123', 'hashedpass123', NULL,  TIMESTAMP '2025-01-05 10:30:00');
+INSERT INTO Users VALUES ('jane@gmail.com', 'Jane Doe', 'jane123', 'hashedpass123', "https://upload.wikimedia.org/wikipedia/commons/a/ac/Default_pfp.jpg",  TIMESTAMP '2025-01-05 10:30:00');
 
 --Jane
 INSERT INTO PhotoAlbums VALUES (301, 'Album 301', 'Jane album 301', TIMESTAMP '2025-01-05 10:30:00');
